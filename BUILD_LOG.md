@@ -19,7 +19,8 @@
 **Shipped today:** Model catalog, PRICING\_SOURCES.md, Quality tiers (tiers.ts and MODEL\_TIERS.md), The cost engine (engine.ts)
 
 **Learned:** Model price lists change often, and a cheaper model isn't automatically a safe recommendation. We apply levers in a fixed order: model switch, routing, caching, batch, Meterline's 20%. Caching is priced on the model we'll actually use, not the one being replaced. Assumptions are visible numbers. We assume 80% of cacheable tokens hit the cache, and set the share of easy requests sent to a small model by task type.
-**Stuck on:** On the engine side, a few tests failed because the routing lever changed the numbers I expected, so I had to isolate each lever in the tests. Some model tiers lack a public benchmark, so I marked them as judgment instead of guessing. 
+
+**Stuck on:** On the engine side, a few tests failed because the routing lever changed the numbers I expected, so I had to isolate each lever in the tests. Some model tiers lack a public benchmark, so I marked them as judgment instead of guessing. The Actions tab showed "No workflows found", and the cause was that Windows had saved my CI file as `ci.yml.txt`. I found it with `git ls-files`, renamed it with `git mv`, and CI went green on the next push. 
 
 **Tomorrow:** Build the workload input form with saved state, the AI intake that turns plain English into workload lines and checks the output against a schema (with a manual fallback), and the first deployment. Hold the third customer call. 
 
