@@ -9,3 +9,17 @@
 **Stuck on:** Understanding how to rewrite complete Git messages using interactive rebase.
 
 **Tomorrow:** Research official model pricing, establish model quality tiers, develop the cost engine, and conduct scheduled customer discovery conversations.
+
+
+
+# Day 2 — 2026-12-22
+
+**Hours worked:** 2.5
+
+**Shipped today:** Model catalog, PRICING\_SOURCES.md, Quality tiers (tiers.ts and MODEL\_TIERS.md), The cost engine (engine.ts)
+
+**Learned:** Model price lists change often, and a cheaper model isn't automatically a safe recommendation. We apply levers in a fixed order: model switch, routing, caching, batch, Meterline's 20%. Caching is priced on the model we'll actually use, not the one being replaced. Assumptions are visible numbers. We assume 80% of cacheable tokens hit the cache, and set the share of easy requests sent to a small model by task type.
+**Stuck on:** On the engine side, a few tests failed because the routing lever changed the numbers I expected, so I had to isolate each lever in the tests. Some model tiers lack a public benchmark, so I marked them as judgment instead of guessing. 
+
+**Tomorrow:** Build the workload input form with saved state, the AI intake that turns plain English into workload lines and checks the output against a schema (with a manual fallback), and the first deployment. Hold the third customer call. 
+
