@@ -12,7 +12,7 @@
 
 
 
-# Day 2 — 2026-12-22
+## Day 2 — 2026-12-22
 
 **Hours worked:** 2.5
 
@@ -23,4 +23,18 @@
 **Stuck on:** On the engine side, a few tests failed because the routing lever changed the numbers I expected, so I had to isolate each lever in the tests. Some model tiers lack a public benchmark, so I marked them as judgment instead of guessing. The Actions tab showed "No workflows found", and the cause was that Windows had saved my CI file as `ci.yml.txt`. I found it with `git ls-files`, renamed it with `git mv`, and CI went green on the next push. 
 
 **Tomorrow:** Build the workload input form with saved state, the AI intake that turns plain English into workload lines and checks the output against a schema (with a manual fallback), and the first deployment. Hold the third customer call. 
+
+
+
+## Day 3 — 2026-12-23
+
+**Hours worked:** 3.5
+
+**Shipped today:** Workload form with saved state, plain-English intake with schema-checked output and a manual fallback, rate limit and daily spend cap on the LLM endpoint, a basic results page, 29 new tests (50 total). Held the third customer call.
+
+**Learned:** The intake never trusts the model's answer. It checks the input length, rate limit and budget before calling the model, then validates the output with a schema and falls back to the manual form on any failure. I also learned that the model should only read numbers ("200k per day") and code should do the multiplying. From the customer calls, I learned that people often can't see their own bill, so the tool shouldn't need a spend figure.
+
+**Stuck on:** The terminal looked frozen after `npm run dev`, but the server was simply running and waiting. I also wasn't sure at first how to unzip the files into the right folders. I fixed that with `Expand-Archive`.
+
+**Tomorrow:** Results page design: headline numbers, lever chart, top-three comparison per workload, share link and preview image.
 
