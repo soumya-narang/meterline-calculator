@@ -30,6 +30,11 @@ Source: https://ai.google.dev/gemini-api/docs/pricing (stored copy retrieved 202
 - Gemini 3.8 Flash: input $0.75 / output $3.75, cached input $0.075 plus $0.50 per 1M tokens per hour storage, batch $0.375 / $1.875, batch cached $0.0375. **Rates double on 2027-01-01** ($1.50 / $7.50) — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
 - Gemini 3.5 Flash-Lite: input $0.30 / output $2.50, cached input $0.03 plus $1.00 per 1M tokens per hour storage, batch $0.15 / $1.25, batch cached $0.02 — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
 
+### Used by our own intake (not in the calculator)
+- Gemini 3.6 Flash: same rates and same 2027-01-01 increase as Gemini 3.8 Flash. The spend cap counts both at the higher 2027 rates — https://aistudio.google.com/docs/pricing — checked 2026-12-24
+- The intake's default model is Gemini 3.5 Flash-Lite, free of charge on the free tier, where Google may use inputs to improve its products — https://aistudio.google.com/docs/pricing — checked 2026-12-24
+- Google's pricing page now redirects from `ai.google.dev/gemini-api/docs/pricing` to the address above.
+
 ## Mistral
 Source: https://docs.mistral.ai/models/pricing (stored copy, no date shown)
 - Mistral Large 3: input $0.50 / output $1.50 per 1M tokens, cached input $0.05 — https://docs.mistral.ai/models/pricing — checked 2026-12-22

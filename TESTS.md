@@ -6,7 +6,7 @@ All tests use [Vitest](https://vitest.dev). They are plain TypeScript functions 
 
 ```bash
 npm install
-npm test                                  # all 50 tests
+npm test                                  # all 58 tests
 npx vitest run src/lib/engine.test.ts     # one file
 npx vitest run -t "double-counted"        # tests whose name contains this text
 ```
@@ -21,6 +21,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check and `npm test` on every pu
 | `src/lib/engine.test.ts` | 19 | The cost engine: every lever, the order they are applied in, and honesty about efficient setups |
 | `src/lib/intake.test.ts` | 25 | Validation of LLM output, conversion to form lines, intake fallbacks and guards, saved form state |
 | `src/lib/guards.test.ts` | 4 | The per-IP rate limit and the daily spend cap |
+| `src/lib/llm.test.ts` | 8 | The Gemini request and response handling, call pricing, and the schema we send (with a fake network) |
 
 The engine tests use a tiny made-up price catalog, so they check the maths rather than today's prices. One test at the end of `engine.test.ts` checks the real catalog.
 
@@ -51,6 +52,16 @@ The engine tests use a tiny made-up price catalog, so they check the maths rathe
 - the daily budget refuses a reservation that would pass the cap and counts actual cost after settling
 - the daily budget starts again at zero on the next UTC day
 - the configured cap can never exceed $5 a day, whatever the environment says
+
+## `src/lib/llm.test.ts` (Gemini adapter, network faked)
+- sends the key in a header, never in the URL, and asks for JSON
+- returns the parsed answer, skips thoughts and counts thinking tokens as output
+- returns an undefined payload when the answer is cut off or missing
+- throws on an HTTP error, such as the free tier's 429
+- reports an aborted call as a timeout
+- ignores a model whose price we do not know, so the spend cap stays correct
+- keeps the worst case for the longest allowed input under two cents
+- the schema sent to Gemini contains no keyword outside its documented subset
 
 ## Not covered by automated tests (yet)
 - The React components (form, results). They are checked by hand; browser tests are a candidate for later.
