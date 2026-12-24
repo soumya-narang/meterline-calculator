@@ -38,3 +38,19 @@
 
 **Tomorrow:** Results page design: headline numbers, lever chart, top-three comparison per workload, share link and preview image.
 
+
+
+## Assumptions
+
+The brief says to make a reasonable assumption and write it down. These are ours.
+
+- Day 1 is Monday 2026-12-21, the day the brief arrived.
+- "A nightly job that tags 200k tickets" means 200,000 a night, so 6,000,000 a month. A month is 30 days.
+- 80% of the repeated input is served from cache. The rest pays the cache-write price.
+- The share of easy requests a small model can handle is set by task, from 10% (agentic) to 80% (classification), and halved for "must stay frontier".
+- Two options within 5% of each other cost the same in practice, so we prefer the provider already in use.
+- We use Google's announced 2027 prices already, because a saved report outlives the change.
+- Where a provider publishes no minimum size for caching, we assume 1,024 tokens.
+- Meterline's 20% comes off the bill after every other change, and is shown separately because it has to be bought.
+- The intake uses Gemini's free tier, so visitors are told that Google may use their text.
+- The app is called Stepdown. We have not checked trademarks.
