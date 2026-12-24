@@ -61,7 +61,7 @@ The engine tests use a tiny made-up price catalog, so they check the maths rathe
 - reports an aborted call as a timeout
 - ignores a model whose price we do not know, so the spend cap stays correct
 - keeps the worst case for the longest allowed input under two cents
-- the schema sent to Gemini contains no keyword outside its documented subset
+- the schema sent to Gemini leaves out the numeric and length limits that made Gemini reject it
 
 ## Not covered by automated tests (yet)
 - The React components (form, results). They are checked by hand; browser tests are a candidate for later.

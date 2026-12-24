@@ -28,21 +28,28 @@ ${CATALOG}
 9. batchable_share: the fraction (0 to 1) of requests that could wait up to 24 hours. Use 1 for overnight, background or scheduled jobs with no user waiting, and 0 for anything a person waits on. If unclear, use 0.
 10. inferred_fields: list every field the user did NOT state themselves, using these names: modelId, requestsPerMonth, inputTokens, outputTokens, task, quality, repeatedPrefixShare, batchableShare. Be honest: if you guessed, list it.`;
 
-/** Keywords Gemini's structured output does not document. zod still enforces them on the answer. */
-const UNSUPPORTED_KEYWORDS = new Set(["$schema", "minLength", "maxLength", "exclusiveMinimum"]);
+/**
+ * Limits we do not send to Gemini. The first four are not in its documented subset. The rest are
+ * documented, but together they made Gemini reject the schema (HTTP 400, "too many states for
+ * serving"). zod still enforces every one of them on the answer.
+ */
+const OMITTED_KEYWORDS = new Set([
+  "$schema", "minLength", "maxLength", "exclusiveMinimum",
+  "minimum", "maximum", "minItems", "maxItems",
+]);
 
-function dropUnsupported(node: unknown): unknown {
-  if (Array.isArray(node)) return node.map(dropUnsupported);
+function dropLimits(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(dropLimits);
   if (typeof node !== "object" || node === null) return node;
   return Object.fromEntries(
     Object.entries(node)
-      .filter(([key]) => !UNSUPPORTED_KEYWORDS.has(key))
-      .map(([key, value]) => [key, dropUnsupported(value)]),
+      .filter(([key]) => !OMITTED_KEYWORDS.has(key))
+      .map(([key, value]) => [key, dropLimits(value)]),
   );
 }
 
 /** JSON Schema for the answer, generated from the same zod schema we validate with. */
-export const OUTPUT_SCHEMA = dropUnsupported(z.toJSONSchema(extractionSchema));
+export const OUTPUT_SCHEMA = dropLimits(z.toJSONSchema(extractionSchema));
 
 export function userMessage(text: string): string {
   return `<workload_description>\n${text}\n</workload_description>`;

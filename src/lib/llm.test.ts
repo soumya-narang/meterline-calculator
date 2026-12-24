@@ -84,9 +84,9 @@ describe("intake model and cost", () => {
 });
 
 describe("schema sent to Gemini", () => {
-  it("contains no keyword outside Gemini's documented subset", () => {
+  it("leaves out the numeric and length limits that made Gemini reject it", () => {
     const text = JSON.stringify(OUTPUT_SCHEMA);
-    for (const key of ["$schema", "minLength", "maxLength", "exclusiveMinimum", "anyOf"]) {
+    for (const key of ["$schema", "minLength", "maxLength", "exclusiveMinimum", "minimum", "maximum", "minItems", "maxItems", "anyOf"]) {
       expect(text).not.toContain(`"${key}"`);
     }
   });

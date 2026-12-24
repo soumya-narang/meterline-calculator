@@ -68,14 +68,13 @@ EXAMPLE TEXT
 
 ## Output schema
 
-Generated from the zod schema in `src/lib/schema.ts`, so the schema the model sees and the schema our code enforces cannot drift apart. Four keywords that Gemini does not document (`$schema`, `minLength`, `maxLength`, `exclusiveMinimum`) are removed before sending; zod still enforces those limits on the answer.
+Generated from the zod schema in `src/lib/schema.ts`, so the schema the model sees and the schema our code enforces cannot drift apart. Length and number limits (`minLength`, `maxLength`, `minimum`, `maximum`, `exclusiveMinimum`, `minItems`, `maxItems`) are removed before sending, because Gemini rejected the schema with them in. zod still enforces every limit on the answer.
 
 ```json
 {
   "type": "object",
   "properties": {
     "lines": {
-      "maxItems": 6,
       "type": "array",
       "items": {
         "type": "object",
@@ -90,8 +89,7 @@ Generated from the zod schema in `src/lib/schema.ts`, so the schema the model se
             "type": "object",
             "properties": {
               "count": {
-                "type": "number",
-                "maximum": 10000000000
+                "type": "number"
               },
               "per": {
                 "type": "string",
@@ -110,14 +108,10 @@ Generated from the zod schema in `src/lib/schema.ts`, so the schema the model se
             "additionalProperties": false
           },
           "input_tokens": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 2000000
+            "type": "integer"
           },
           "output_tokens": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 2000000
+            "type": "integer"
           },
           "task": {
             "type": "string",
@@ -139,17 +133,12 @@ Generated from the zod schema in `src/lib/schema.ts`, so the schema the model se
             ]
           },
           "repeated_prefix_share": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1
+            "type": "number"
           },
           "batchable_share": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1
+            "type": "number"
           },
           "inferred_fields": {
-            "maxItems": 8,
             "type": "array",
             "items": {
               "type": "string",
@@ -210,11 +199,11 @@ These are design decisions made while writing, not failures we observed:
 
 ## What we tried that did not work
 
-**Not filled in yet.** As of 2026-12-23 the prompt has been tested with a mocked model and a blocked provider connection, but not yet against the live model. Fill this table in from real runs of the inputs below; it feeds RETRO.md question 3.
+First live runs were on 2026-12-24. The first row is a schema problem that hit every input; the runs of the six inputs below still need adding.
 
 | Input | What went wrong | What we changed |
 |---|---|---|
-| | | |
+| Input 1 (the brief's example) | Gemini answered HTTP 400: the schema "has too many states for serving". It listed long arrays and numbers with minimum/maximum bounds as typical causes. The visitor saw the manual-form fallback | Stopped sending length and number limits to Gemini; zod still checks them on the answer |
 
 ### Inputs to run against the live model
 
