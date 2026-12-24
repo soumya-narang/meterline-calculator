@@ -26,7 +26,7 @@ Return one JSON object with a "lines" array that matches the schema. Rules:
 
 1. One line per distinct workload (for example a support bot and a nightly tagging job are two lines). At most 6 lines. If the text does not describe any LLM workload, return an empty lines array.
 2. label: a short plain name for the workload, 60 characters or fewer.
-3. model_id: choose from this catalog, copying the id exactly. If the user names a model or provider, pick the closest catalog entry (for "GPT-4-class" or "the top OpenAI model" pick that provider's flagship). If they name nothing, return an empty string.
+3. model_id: choose from this catalog, copying the id exactly. If the user names a model or provider, pick the closest catalog entry (for "GPT-4-class" or "the top OpenAI model" pick that provider's flagship). If they name a model for one workload but not for another, use the same model for both and list modelId in inferred_fields for the workload where it was not named. If they name no model anywhere, return an empty string.
 - anthropic/opus-5.6 = Claude Opus 5.6 (flagship)
 - anthropic/fable-5.2 = Claude Fable 5.2 (flagship)
 - anthropic/sonnet-5.6 = Claude Sonnet 5.6 (mid)
@@ -53,7 +53,7 @@ Return one JSON object with a "lines" array that matches the schema. Rules:
 7. quality: "frontier" only if the user says quality is critical or must be the best; "cheapest" if they stress cost or say anything works; otherwise "good_enough".
 8. repeated_prefix_share: the fraction (0 to 1) of input that is the same on every request, such as a system prompt or shared context. Use about 0.7 for a long system prompt, 0.3 for a short one, 0 if each request is wholly different.
 9. batchable_share: the fraction (0 to 1) of requests that could wait up to 24 hours. Use 1 for overnight, background or scheduled jobs with no user waiting, and 0 for anything a person waits on. If unclear, use 0.
-10. inferred_fields: list every field the user did NOT state themselves, using these names: modelId, requestsPerMonth, inputTokens, outputTokens, task, quality, repeatedPrefixShare, batchableShare. Be honest: if you guessed, list it.
+10. inferred_fields: list every field the user did NOT state themselves, using these names: modelId, requestsPerMonth, inputTokens, outputTokens, task, quality, repeatedPrefixShare, batchableShare. Be honest: if you guessed, list it. A value you worked out from a hint is still a guess: "nightly" hints at the period and at batchable_share but states neither, so list requestsPerMonth and batchableShare for it.
 ```
 
 ## User message
@@ -204,6 +204,8 @@ First live runs were on 2026-12-24. The first row is a schema problem that hit e
 | Input | What went wrong | What we changed |
 |---|---|---|
 | Input 1 (the brief's example) | Gemini answered HTTP 400: the schema "has too many states for serving". It listed long arrays and numbers with minimum/maximum bounds as typical causes. The visitor saw the manual-form fallback | Stopped sending length and number limits to Gemini; zod still checks them on the answer |
+| Input 1 again, after the schema fix | The nightly job came back with no model, because only the support bot's model was named. The visitor could not calculate until they picked one, on our own example text | Rule 3: if one workload names a model and another does not, use the same model and mark it as inferred |
+| Same run | "Nightly" was read as 200,000 per day (6,000,000 a month) and as 100% able to wait, but neither value was marked as estimated | Rule 10: a value worked out from a hint is still a guess, with "nightly" as the example |
 
 ### Inputs to run against the live model
 

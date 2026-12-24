@@ -27,7 +27,7 @@ const inputClass =
 function Estimated({ show }: { show: boolean }) {
   if (!show) return null;
   return (
-    <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+    <span className="ml-2 inline-block whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
       Estimated, please check
     </span>
   );
