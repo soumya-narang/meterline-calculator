@@ -143,7 +143,7 @@ export function extractionToFormLines(extraction: Extraction, makeId: () => stri
 }
 
 /** What is still missing before a line can be priced. Empty array means ready. */
-export function lineProblems(line: FormLine): string[] {
+export function lineProblems(line: Omit<FormLine, "inferred">): string[] {
   const problems: string[] = [];
   const name = line.label.trim() || "Unnamed line";
   if (!KNOWN_MODEL_IDS.has(line.modelId)) problems.push(`${name}: choose the model you use today.`);
@@ -153,7 +153,7 @@ export function lineProblems(line: FormLine): string[] {
   return problems;
 }
 
-export function toWorkloadLine(line: FormLine): WorkloadLine {
+export function toWorkloadLine(line: Omit<FormLine, "inferred">): WorkloadLine {
   return {
     id: line.id,
     modelId: line.modelId,

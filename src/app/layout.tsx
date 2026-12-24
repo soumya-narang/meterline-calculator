@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,8 +14,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LLM cost check",
-  description: "Find out what you could save on LLM API costs with a cheaper model, caching, batch pricing or routing.",
+  metadataBase: new URL(SITE_URL),
+  title: `${SITE_NAME}: are you overpaying for LLM APIs?`,
+  description: SITE_DESCRIPTION,
+  openGraph: { title: "Are you overpaying for LLM APIs?", description: SITE_DESCRIPTION, siteName: SITE_NAME, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

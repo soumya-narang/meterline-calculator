@@ -29,7 +29,7 @@ function toRows(result: WorkloadResult): Row[] {
   return [
     total("today", "Today", result.currentMonthly),
     ...LEVERS.map(([lever, label]) => step(lever, label, result.contributions[lever], "saving")),
-    total("after", "After your changes", result.optimisedSelfServeMonthly),
+    total("after", "After the changes", result.optimisedSelfServeMonthly),
     step("meterline", `Meterline, ${pct(METERLINE_DISCOUNT)} off`, result.contributions.meterline, "meterline"),
   ];
 }

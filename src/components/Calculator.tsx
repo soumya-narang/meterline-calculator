@@ -5,6 +5,7 @@ import { FAILURE_MESSAGES, MAX_INPUT_CHARS, type IntakeResponse } from "@/lib/in
 import { MAX_LINES, lineProblems, newLine, type FormLine } from "@/lib/schema";
 import { LineCard } from "./LineCard";
 import { Results } from "./Results";
+import { ShareReport } from "./ShareReport";
 import { makeId } from "./format";
 import { usePersistedState } from "./usePersistedState";
 
@@ -165,7 +166,12 @@ export function Calculator() {
         </button>
       </section>
 
-      {showResults && canCalculate ? <Results lines={state.lines} /> : null}
+      {showResults && canCalculate ? (
+        <div>
+          <Results lines={state.lines} />
+          <ShareReport lines={state.lines} />
+        </div>
+      ) : null}
     </div>
   );
 }

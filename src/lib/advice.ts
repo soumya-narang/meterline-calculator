@@ -24,6 +24,9 @@ export interface Action {
   monthlySaving: number;
 }
 
+/** Below this monthly self-serve saving we tell people their setup is already efficient. */
+export const EFFICIENT_BELOW_USD = 50;
+
 /** Savings below this are left out of the list: not worth an engineer's time. */
 export const MIN_ACTION_USD = 1;
 

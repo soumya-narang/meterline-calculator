@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { clientIp } from "@/lib/client-ip";
 import { createGuards, guardConfigFromEnv } from "@/lib/guards";
 import { runIntake } from "@/lib/intake";
 import { callGemini, actualUsd, worstCaseUsd } from "@/lib/llm";
@@ -18,11 +19,6 @@ const STATUS = {
   invalid_output: 502,
   no_workload: 422,
 } as const;
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return request.headers.get("x-real-ip") ?? forwarded ?? "unknown";
-}
 
 export async function POST(request: Request) {
   // Refuse oversized bodies before parsing them.

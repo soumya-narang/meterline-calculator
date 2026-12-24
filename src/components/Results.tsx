@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { rankActions, tradeoff } from "@/lib/advice";
+import { EFFICIENT_BELOW_USD, rankActions, tradeoff } from "@/lib/advice";
 import {
   CACHE_HIT_RATE,
   EASY_SHARE,
@@ -12,36 +12,36 @@ import {
   type LineResult,
   type WorkloadResult,
 } from "@/lib/engine";
-import { toWorkloadLine, type FormLine } from "@/lib/schema";
+import { toWorkloadLine } from "@/lib/schema";
+import type { ReportLine } from "@/lib/reports";
 import { SavingsChart } from "./SavingsChart";
 import { TIER_LABEL, pct, usd } from "./format";
 
-/** Below this self-serve saving we say the setup is fine; above the other we bring up Meterline. */
-const EFFICIENT_BELOW_USD = 50;
+/** Above this total monthly saving we bring up Meterline. */
 const METERLINE_FROM_USD = 1000;
 
-function Headline({ result }: { result: WorkloadResult }) {
+function Headline({ result, shared }: { result: WorkloadResult; shared: boolean }) {
   const saving = result.selfServeSavingsMonthly;
   const efficient = saving < EFFICIENT_BELOW_USD;
   return (
     <div className="rounded-2xl bg-panel p-6 text-white sm:p-9">
       {efficient ? (
         <>
-          <p className="text-3xl font-semibold tracking-tight sm:text-4xl">Your setup is already efficient.</p>
+          <p className="text-3xl font-semibold tracking-tight sm:text-4xl">{shared ? "This setup is already efficient." : "Your setup is already efficient."}</p>
           <p className="mt-3 max-w-prose text-panel-soft">
-            {saving < 0.01 ? "We found nothing worth changing." : `You could save about ${usd(saving)} a month. That is unlikely to be worth the engineering time.`}
+            {saving < 0.01 ? "We found nothing worth changing." : `The possible saving is about ${usd(saving)} a month. That is unlikely to be worth the engineering time.`}
           </p>
         </>
       ) : (
         <p>
-          <span className="block text-lg text-panel-soft">You could save</span>
+          <span className="block text-lg text-panel-soft">{shared ? "This setup could save" : "You could save"}</span>
           <span className="block text-6xl font-semibold tracking-tighter tabular-nums sm:text-8xl">{usd(saving * 12)}</span>
-          <span className="block text-lg text-panel-soft">a year, with changes you can make yourself</span>
+          <span className="block text-lg text-panel-soft">a year, with changes any team can make itself</span>
         </p>
       )}
       <dl className="mt-8 grid gap-5 border-t border-white/20 pt-5 sm:grid-cols-2">
         <div>
-          <dt className="text-panel-soft">You spend today</dt>
+          <dt className="text-panel-soft">Spend today</dt>
           <dd className="text-2xl font-semibold tabular-nums">{usd(result.currentMonthly)} a month</dd>
         </div>
         <div>
@@ -64,17 +64,17 @@ function Workload({ result: r, label }: { result: LineResult; label: string }) {
         </p>
       </div>
       <p className="mt-2 max-w-prose text-zinc-700 dark:text-zinc-300">
-        {r.changedModel ? `You use ${r.current.name} today. ` : ""}
+        {r.changedModel ? `Today this runs on ${r.current.name}. ` : ""}
         {r.reason}
       </p>
-      <h5 className="mt-5 text-sm font-semibold">Your best {r.options.length === 1 ? "option" : "options"}</h5>
+      <h5 className="mt-5 text-sm font-semibold">Best {r.options.length === 1 ? "option" : "options"}</h5>
       <ul className="mt-2 grid gap-3 sm:grid-cols-3">
         {r.options.map((o) => {
           const picked = o.model.id === r.recommended.id;
           return (
             <li key={o.model.id} className={`rounded-lg border p-4 text-sm ${picked ? "border-accent ring-1 ring-accent" : "border-zinc-200 dark:border-zinc-800"}`}>
               <p className="font-semibold">{o.model.name}</p>
-              <p className="text-accent">{picked && o.isCurrent ? "Our pick: keep it" : picked ? "Our pick" : o.isCurrent ? "You use this today" : "\u00a0"}</p>
+              <p className="text-accent">{picked && o.isCurrent ? "Our pick: keep it" : picked ? "Our pick" : o.isCurrent ? "In use today" : "\u00a0"}</p>
               <p className="mt-2 text-xl font-semibold tabular-nums">{usd(o.monthlyCost)}</p>
               <p className="text-zinc-600 dark:text-zinc-400">a month, with every lever applied</p>
               <p className="mt-2 tabular-nums">
@@ -90,7 +90,8 @@ function Workload({ result: r, label }: { result: LineResult; label: string }) {
   );
 }
 
-export function Results({ lines }: { lines: FormLine[] }) {
+/** `shared` is true on the public page, where the reader is not the person who made the report. */
+export function Results({ lines, shared = false }: { lines: ReportLine[]; shared?: boolean }) {
   const result = useMemo(() => analyzeWorkload(lines.map(toWorkloadLine)), [lines]);
   const actions = useMemo(() => rankActions(result.lines), [result]);
   const labelFor = (id: string) => lines.find((l) => l.id === id)?.label.trim() || "Unnamed workload";
@@ -99,9 +100,9 @@ export function Results({ lines }: { lines: FormLine[] }) {
     <section aria-labelledby="results-heading" className="space-y-12">
       <div className="space-y-4">
         <h2 id="results-heading" className="text-xl font-semibold">
-          Your results
+          {shared ? "The results" : "Your results"}
         </h2>
-        <Headline result={result} />
+        <Headline result={result} shared={shared} />
       </div>
 
       <div className="space-y-5">

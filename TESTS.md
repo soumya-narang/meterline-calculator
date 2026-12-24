@@ -6,7 +6,7 @@ All tests use [Vitest](https://vitest.dev). They are plain TypeScript functions 
 
 ```bash
 npm install
-npm test                                  # all 66 tests
+npm test                                  # all 72 tests
 npx vitest run src/lib/engine.test.ts     # one file
 npx vitest run -t "double-counted"        # tests whose name contains this text
 ```
@@ -23,6 +23,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check and `npm test` on every pu
 | `src/lib/guards.test.ts` | 4 | The per-IP rate limit and the daily spend cap |
 | `src/lib/stated.test.ts` | 4 | Checking the LLM's claims about what the user stated against the user's own text |
 | `src/lib/advice.test.ts` | 4 | The ranked "what to test first" list and the trade-off sentences |
+| `src/lib/reports.test.ts` | 6 | What a public report can contain, report ids, and saving and loading (with a fake database) |
 | `src/lib/llm.test.ts` | 8 | The Gemini request and response handling, call pricing, and the schema we send (with a fake network) |
 
 The engine tests use a tiny made-up price catalog, so they check the maths rather than today's prices. One test at the end of `engine.test.ts` checks the real catalog.
@@ -66,6 +67,14 @@ The engine tests use a tiny made-up price catalog, so they check the maths rathe
 - the ranked list never adds up to more than the headline saving
 - warns when an option is in a lower quality tier than today's model
 - says staying put needs no migration
+
+## `src/lib/reports.test.ts` (shared reports)
+- **drops email, company and anything else that is not on the list** (the privacy proof)
+- refuses empty, incomplete, oversized or malformed reports
+- recalculates savings and ignores totals sent by the browser
+- report ids are 12 URL-safe characters and do not repeat
+- saves and loads a report, returning null when there is none
+- fails loudly when the database is not set up
 
 ## `src/lib/llm.test.ts` (Gemini adapter, network faked)
 - sends the key in a header, never in the URL, and asks for JSON
