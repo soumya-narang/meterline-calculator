@@ -6,7 +6,7 @@ All tests use [Vitest](https://vitest.dev). They are plain TypeScript functions 
 
 ```bash
 npm install
-npm test                                  # all 72 tests
+npm test                                  # all 75 tests
 npx vitest run src/lib/engine.test.ts     # one file
 npx vitest run -t "double-counted"        # tests whose name contains this text
 ```
@@ -18,7 +18,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check and `npm test` on every pu
 | File | Tests | Covers |
 |---|---|---|
 | `src/lib/cost.test.ts` | 2 | The base monthly-cost formula |
-| `src/lib/engine.test.ts` | 19 | The cost engine: every lever, the order they are applied in, and honesty about efficient setups |
+| `src/lib/engine.test.ts` | 22 | The cost engine: every lever, the order they are applied in, and honesty about efficient setups |
 | `src/lib/intake.test.ts` | 25 | Validation of LLM output, conversion to form lines, intake fallbacks and guards, saved form state |
 | `src/lib/guards.test.ts` | 4 | The per-IP rate limit and the daily spend cap |
 | `src/lib/stated.test.ts` | 4 | Checking the LLM's claims about what the user stated against the user's own text |
@@ -35,7 +35,8 @@ The engine tests use a tiny made-up price catalog, so they check the maths rathe
 ## `src/lib/engine.test.ts` (cost engine)
 - **current spend:** matches a hand calculation
 - **model downgrade:** picks the cheapest model that meets the quality bar; never recommends a model below a "must stay frontier" requirement; never recommends a model that is unrated for the task; respects excluded providers
-- **prompt caching:** prices cache hits and writes with the model's real cache pricing; is skipped when it would cost more than not caching
+- **prompt caching:** prices cache hits and writes with the model's real cache pricing; is skipped when it would cost more than not caching; **saves nothing when the repeated part is below the provider's minimum size**
+- **model comparison:** prefers the current provider when it costs within 5% of the cheapest; shows our pick first, then fills up with pricier models when nothing is cheaper
 - **batch pricing:** applies only to the share of traffic that can wait; gives nothing for a model with no batch discount
 - **routing:** sends the assumed easy share to the cheapest efficient model and keeps the rest
 - **levers are not double-counted:** the five levers add up exactly to the total saving; **prices caching on the recommended model, not on the one it replaces** (the explicit no-double-counting proof); applies Meterline's 20% to the cost after the other levers, not to today's bill

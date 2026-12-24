@@ -10,6 +10,8 @@ import { MAX_TIER_FOR, TIERS, type QualityNeed, type TaskType, type Tier, type T
 export const METERLINE_DISCOUNT = 0.2;
 /** Of the cacheable prefix tokens, the share that is served from cache. The rest pay the write price. */
 export const CACHE_HIT_RATE = 0.8;
+/** Minimum cacheable prefix we assume where a provider does not publish one (DeepSeek, Together AI). */
+export const DEFAULT_CACHE_MIN_TOKENS = 1024;
 /** Hours in a month, for per-hour cache storage fees. */
 export const MONTH_HOURS = 730;
 /** A switch must beat the best "stay on the current model" plan by this much, or we don't recommend it. */
@@ -102,6 +104,7 @@ interface PriceSet {
   output: number;
   cachedRead?: number;
   cacheWrite?: number;
+  cacheMinTokens: number;
   storagePerMTokHour?: number;
 }
 
@@ -118,12 +121,12 @@ export function validateLine(line: WorkloadLine): void {
 }
 
 function standardPrices(m: ModelInfo): PriceSet {
-  return { input: m.input, output: m.output, cachedRead: m.cachedRead, cacheWrite: m.cacheWrite, storagePerMTokHour: m.cacheStoragePerMTokHour };
+  return { input: m.input, output: m.output, cachedRead: m.cachedRead, cacheWrite: m.cacheWrite, cacheMinTokens: m.cacheMinTokens ?? DEFAULT_CACHE_MIN_TOKENS, storagePerMTokHour: m.cacheStoragePerMTokHour };
 }
 
 function batchPrices(m: ModelInfo): PriceSet | null {
   if (!m.batch) return null;
-  return { input: m.batch.input, output: m.batch.output, cachedRead: m.batch.cachedRead, storagePerMTokHour: m.cacheStoragePerMTokHour };
+  return { input: m.batch.input, output: m.batch.output, cachedRead: m.batch.cachedRead, cacheWrite: m.batch.cacheWrite, cacheMinTokens: m.cacheMinTokens ?? DEFAULT_CACHE_MIN_TOKENS, storagePerMTokHour: m.cacheStoragePerMTokHour };
 }
 
 /** Cost of `share` of the line's requests at the given prices, with no caching. */
@@ -134,11 +137,15 @@ function plainCost(line: WorkloadLine, p: PriceSet, share: number): number {
   );
 }
 
-/** Cost with prefix caching. Never worse than `plainCost`: if caching would cost more, we don't use it. */
+/**
+ * Cost with prefix caching. Never worse than `plainCost`: if caching would cost more, we don't use it.
+ * Providers ignore prefixes below a minimum size, so short prompts get no saving at all.
+ */
 function cachedCost(line: WorkloadLine, p: PriceSet, share: number): number {
   const plain = plainCost(line, p, share);
   if (p.cachedRead === undefined || line.repeatedPrefixShare === 0 || share === 0) return plain;
   const prefix = line.inputTokens * line.repeatedPrefixShare;
+  if (prefix < p.cacheMinTokens) return plain;
   const rest = line.inputTokens - prefix;
   const writePrice = p.cacheWrite ?? p.input;
   const inputPerRequest =
@@ -165,6 +172,18 @@ function tierOf(m: ModelInfo, task: TaskType, tiers: TierTable): Tier | undefine
 
 function meetsQuality(tier: Tier | undefined, quality: QualityNeed): boolean {
   return tier !== undefined && tier <= MAX_TIER_FOR[quality];
+}
+
+/**
+ * The cheapest item, unless one from the user's current provider costs within SWITCH_MARGIN of it.
+ * A second contract, API and data review is not worth a few percent.
+ */
+function cheapest<T>(items: T[], costOf: (item: T) => number, isSameProvider: (item: T) => boolean): T | undefined {
+  const lowest = (list: T[]) => list.reduce<T | undefined>((a, b) => (a === undefined || costOf(b) < costOf(a) ? b : a), undefined);
+  const best = lowest(items);
+  const closeToHome = lowest(items.filter(isSameProvider));
+  if (best === undefined || closeToHome === undefined) return best;
+  return costOf(closeToHome) * (1 - SWITCH_MARGIN) <= costOf(best) ? closeToHome : best;
 }
 
 /** Run the fixed lever order for one candidate model. */
@@ -239,10 +258,9 @@ export function analyzeLine(line: WorkloadLine, options: EngineOptions = {}): Li
   const currentStd = plainCost(line, standardPrices(current), 1);
 
   // Routing target: the cheapest "efficient" (tier 3) model for this task.
-  const routeTarget =
-    usable
-      .filter((m) => tierOf(m, line.task, tiers) === 3)
-      .sort((a, b) => plainCost(line, standardPrices(a), 1) - plainCost(line, standardPrices(b), 1))[0] ?? null;
+  const sameProvider = (m: ModelInfo) => m.provider === current.provider;
+  const efficient = usable.filter((m) => tierOf(m, line.task, tiers) === 3);
+  const routeTarget = cheapest(efficient, (m) => plainCost(line, standardPrices(m), 1), sameProvider) ?? null;
 
   // Candidates: the current model, plus models that meet the quality bar and are cheaper at list price.
   const candidates = usable.filter(
@@ -250,8 +268,16 @@ export function analyzeLine(line: WorkloadLine, options: EngineOptions = {}): Li
   );
   const plans = candidates.map((m) => buildPlan(line, current, m, routeTarget, tiers));
   const stay = plans.find((p) => p.model.id === current.id) as Plan;
-  const best = plans.reduce((a, b) => (b.steps.afterBatch < a.steps.afterBatch ? b : a), stay);
+  const best = cheapest(plans, (p) => p.steps.afterBatch, (p) => sameProvider(p.model)) as Plan;
   const chosen = best.model.id !== current.id && best.steps.afterBatch > stay.steps.afterBatch * (1 - SWITCH_MARGIN) ? stay : best;
+
+  // The comparison always shows our pick first, then the next cheapest models that are good enough.
+  // If fewer than three are cheaper than today's model, pricier ones fill the gap.
+  const byCost = (a: Plan, b: Plan) => a.steps.afterBatch - b.steps.afterBatch;
+  const pricier = usable
+    .filter((m) => !candidates.includes(m) && meetsQuality(tierOf(m, line.task, tiers), line.quality))
+    .map((m) => buildPlan(line, current, m, routeTarget, tiers));
+  const others = [...plans.filter((p) => p !== chosen).sort(byCost), ...pricier.sort(byCost)];
 
   const s = chosen.steps;
   const contributions: Record<Lever, number> = {
@@ -274,9 +300,7 @@ export function analyzeLine(line: WorkloadLine, options: EngineOptions = {}): Li
     contributions,
     selfServeSavings: s.current - s.afterBatch,
     totalSavings: s.current - s.afterMeterline,
-    options: plans
-      .slice()
-      .sort((a, b) => a.steps.afterBatch - b.steps.afterBatch)
+    options: [chosen, ...others]
       .slice(0, 3)
       .map((p) => ({ model: p.model, tier: p.tier, monthlyCost: p.steps.afterBatch, isCurrent: p.model.id === current.id })),
     reason: describe(line, current, chosen, contributions),

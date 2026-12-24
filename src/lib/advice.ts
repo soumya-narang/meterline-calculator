@@ -9,11 +9,12 @@ export function tradeoff(option: Option, result: LineResult): string {
   if (option.isCurrent) return "No migration and no quality risk. You only change how you call it.";
   const today = result.currentTier;
   const newProvider = option.model.provider !== result.current.provider;
+  const cost = option.monthlyCost > result.steps.current ? "Costs more than you pay today. " : "";
   const effort = newProvider ? "Means a new provider and API." : "Same provider, so a small code change.";
-  if (option.tier === undefined || today === undefined) return `We have no quality rating to compare with today's model. ${effort}`;
-  if (option.tier > today) return `A lower quality tier than you use today, so test it first. ${effort}`;
-  if (option.tier < today) return `A higher quality tier than you use today. ${effort}`;
-  return `The same quality tier as today, though answers will still differ. ${effort}`;
+  if (option.tier === undefined || today === undefined) return `${cost}We have no quality rating to compare with today's model. ${effort}`;
+  if (option.tier > today) return `${cost}A lower quality tier than you use today, so test it first. ${effort}`;
+  if (option.tier < today) return `${cost}A higher quality tier than you use today. ${effort}`;
+  return `${cost}The same quality tier as today, though answers will still differ. ${effort}`;
 }
 
 export interface Action {

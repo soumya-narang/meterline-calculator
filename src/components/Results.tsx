@@ -157,11 +157,11 @@ export function Results({ lines, shared = false }: { lines: ReportLine[]; shared
         <ul className="mt-3 max-w-prose list-disc space-y-1.5 pl-5 text-zinc-700 dark:text-zinc-300">
           <li>Prices are official list prices per token. Every one is listed with its source in PRICING_SOURCES.md. A month is 30 days.</li>
           <li>Requests and token counts are what the form says. Values marked estimated are our guesses until you edit them.</li>
-          <li>Caching: {pct(CACHE_HIT_RATE)} of the repeated input is served from cache, and the rest pays the provider&apos;s cache-write price.</li>
+          <li>Caching: {pct(CACHE_HIT_RATE)} of the repeated input is served from cache, and the rest pays the provider&apos;s cache-write price. Providers do not cache short text, so there is no saving if the repeated part is below their minimum (64 to 4,096 tokens).</li>
           <li>
             Routing: a share of requests is easy enough for the cheapest efficient model. We assume {Object.entries(EASY_SHARE).map(([t, s]) => `${pct(s)} for ${t}`).join(", ")}, and {pct(FRONTIER_ROUTING_FACTOR)} of that if you need frontier quality.
           </li>
-          <li>We only suggest a new model if it saves more than {pct(SWITCH_MARGIN)} compared with staying put.</li>
+          <li>We only suggest a new model if it saves more than {pct(SWITCH_MARGIN)} compared with staying put. If two options cost within {pct(SWITCH_MARGIN)} of each other, we prefer your current provider.</li>
           <li>Meterline: a flat {pct(METERLINE_DISCOUNT)} off list price, applied to the bill after every other change.</li>
           <li>Quality tiers are in MODEL_TIERS.md with a source for each. Several are judgment calls and say so.</li>
         </ul>

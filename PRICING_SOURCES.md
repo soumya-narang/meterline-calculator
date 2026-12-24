@@ -21,13 +21,15 @@ Source: https://developers.openai.com/api/docs/pricing (stored copy retrieved 20
 - GPT-6.2 Sol: input $2 / output $10 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-22
 - GPT-6.1 Terra: input $1 / output $5 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-22
 - GPT-6 Luna: input $0.10 / output $0.50 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-22
-- Cached input (read) per 1M tokens: Astra $0.40; Sol $0.10; Terra $0.05; Luna $0.01. No separate write fee is listed — https://developers.openai.com/api/docs/pricing — checked 2026-12-22
+- Cached input (read) per 1M tokens: Astra $0.40; Sol $0.10; Terra $0.05; Luna $0.01 — https://developers.openai.com/api/docs/pricing — checked 2026-12-24
+- Cache write, 30-minute lifetime, per 1M tokens: Astra $10; Sol $2.50; Terra $1.25; Luna $0.125 (batch: $5; $1.25; $0.625; $0.0625). An earlier version of this file wrongly said there was no write fee — https://developers.openai.com/api/docs/pricing — checked 2026-12-24
 - Batch tier, input / cached input / output: Astra $4 / $0.20 / $20; Sol $1 / $0.05 / $5; Terra $0.50 / $0.025 / $2.50; Luna $0.05 / $0.005 / $0.25 — https://developers.openai.com/api/docs/pricing — checked 2026-12-22
 
 ## Google (Gemini)
 Source: https://ai.google.dev/gemini-api/docs/pricing (stored copy retrieved 2026-10-27, **older than the others**; only the first 100,000 of about 170,000 characters were read)
 - Gemini 4 Argon: input $4 / output $20 per 1M tokens, cached input $0.20, batch $2 / $10, batch cached $0.10. These are the rates from 2026-12-01; the page showed $2 / $10 before that date — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
-- Gemini 3.8 Flash: input $1.50 / output $7.50 per 1M tokens, cached input $0.15 plus $1.00 per 1M tokens per hour storage, batch $0.75 / $3.75, batch cached $0.075. **These are the announced rates from 2027-01-01.** Until 2026-12-31 every rate is half of this. We use the new rates already, because a saved report would otherwise recommend a price that ends within days — https://aistudio.google.com/docs/pricing — checked 2026-12-24
+- Gemini 4 cache writes cost 1.25x the input price from 2027-01-12. We already use that rate for Argon ($5, batch $2.50) — https://aistudio.google.com/docs/caching — checked 2026-12-24
+- Gemini 3.8 Flash: input $1.50 / output $7.50 per 1M tokens, cached input $0.15 with no storage fee (implicit caching, https://aistudio.google.com/docs/caching), batch $0.75 / $3.75, batch cached $0.075. **These are the announced rates from 2027-01-01.** Until 2026-12-31 every rate is half of this. We use the new rates already, because a saved report would otherwise recommend a price that ends within days — https://aistudio.google.com/docs/pricing — checked 2026-12-24
 - Gemini 3.5 Flash-Lite: input $0.30 / output $2.50 per 1M tokens, cached input $0.03 plus $1.00 per 1M tokens per hour storage, batch $0.15 / $1.25, batch cached $0.015 — https://aistudio.google.com/docs/pricing — checked 2026-12-24
 
 ### Used by our own intake (not in the calculator)
@@ -54,6 +56,15 @@ Source: https://docs.together.ai/docs/serverless/models (stored copy retrieved 2
 - Muse Spark Open 816B A42B: input $1.25 / output $4.25, cached input $0.15 — https://docs.together.ai/docs/serverless/models — checked 2026-12-22
 - Muse Glimmer 30B: input $0.35 / output $1.50, cached input $0.04 — https://docs.together.ai/docs/serverless/models — checked 2026-12-22
 - Batch: Together says some models are "discounted up to 50%" for batch, without naming which. The engine assumes no batch discount for these models — https://docs.together.ai/docs/inference/pricing — checked 2026-12-22
+
+## Smallest prompt that can be cached
+Providers ignore a repeated prefix below a minimum size, so the engine gives short prompts no caching saving.
+
+- Anthropic (Opus 5.6, Fable 5.2, Sonnet 5.6, Haiku 5.5): 512 tokens — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-24
+- OpenAI (GPT-5.6 and later): 1,024 tokens — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-24
+- Google (Gemini 4 models and 3.8 Flash): 4,096 tokens — https://aistudio.google.com/docs/caching — checked 2026-12-24. Argon and 3.5 Flash-Lite are not in Google's table; we assume the same 4,096.
+- Mistral: 64 tokens — https://docs.mistral.ai/studio-api/conversations/advanced/prompt-caching — checked 2026-12-24
+- DeepSeek and Together AI publish no number. We assume 1,024 tokens (`DEFAULT_CACHE_MIN_TOKENS`) — https://api-docs.deepseek.com/guides/kv_cache, https://docs.together.ai/docs/inference/chat/prompt-caching — checked 2026-12-24
 
 ## Not included
 - **Groq.** Its pricing page did not load as a price list through our tools (it returned a marketing page), so no Groq price is used. Together AI serves the open-weight row instead.

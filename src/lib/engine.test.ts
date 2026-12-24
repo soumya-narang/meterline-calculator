@@ -9,15 +9,15 @@ import { TASK_TYPES, TIERS, type TierTable } from "./tiers";
  */
 const big: ModelInfo = {
   id: "t/big", provider: "openai", name: "Big", sizeClass: "flagship",
-  input: 10, output: 30, cachedRead: 1, batch: { input: 5, output: 15, cachedRead: 0.5 },
+  input: 10, output: 30, cachedRead: 1, cacheMinTokens: 1, batch: { input: 5, output: 15, cachedRead: 0.5 },
 };
 const mid: ModelInfo = {
   id: "t/mid", provider: "anthropic", name: "Mid", sizeClass: "mid",
-  input: 2, output: 6, cachedRead: 0.2, cacheWrite: 2.5, batch: { input: 1, output: 3 },
+  input: 2, output: 6, cachedRead: 0.2, cacheWrite: 2.5, cacheMinTokens: 1, batch: { input: 1, output: 3 },
 };
 const small: ModelInfo = {
   id: "t/small", provider: "mistral", name: "Small", sizeClass: "small",
-  input: 0.2, output: 0.6, cachedRead: 0.02,
+  input: 0.2, output: 0.6, cachedRead: 0.02, cacheMinTokens: 1,
 };
 const catalog = [big, mid, small];
 const tiers: TierTable = {
@@ -78,6 +78,14 @@ describe("prompt caching", () => {
     expect(r.contributions.caching).toBeCloseTo(r.steps.afterRouting - 253, 6);
   });
 
+  it("saves nothing when the repeated part is below the provider's minimum size", () => {
+    // 1,000 input tokens, half repeated = a 500-token prefix.
+    const cachingWithMinimum = (cacheMinTokens: number) =>
+      analyzeLine({ ...base, modelId: "t/mid", repeatedPrefixShare: 0.5 }, { catalog: [{ ...mid, cacheMinTokens }], tiers }).contributions.caching;
+    expect(cachingWithMinimum(501)).toBe(0);
+    expect(cachingWithMinimum(500)).toBeGreaterThan(0);
+  });
+
   it("is skipped when it would cost more than not caching", () => {
     // Write price far above list price and few cache hits would make caching a loss.
     const pricey: ModelInfo = { ...mid, id: "t/pricey", cachedRead: 1.9, cacheWrite: 20 };
@@ -86,6 +94,24 @@ describe("prompt caching", () => {
       { catalog: [pricey], tiers: { "t/pricey": { chat: 1 } } },
     );
     expect(r.contributions.caching).toBe(0);
+  });
+});
+
+describe("model comparison", () => {
+  it("prefers the current provider when it costs within 5% of the cheapest", () => {
+    const pickWith = (input: number) => {
+      const sibling: ModelInfo = { ...mid, id: "t/sibling", provider: big.provider, input };
+      const withSibling: TierTable = { ...tiers, "t/sibling": { chat: 2 } };
+      return analyzeLine(base, { catalog: [big, mid, sibling], tiers: withSibling }).recommended.id;
+    };
+    expect(pickWith(2.1)).toBe("t/sibling"); // $330 against $320: 3% more, so stay close to home
+    expect(pickWith(3)).toBe("t/mid"); // $420 against $320: worth moving
+  });
+
+  it("shows our pick first, then fills up with pricier models when nothing is cheaper", () => {
+    const r = run({ modelId: "t/small", quality: "good_enough" });
+    expect(r.options.map((o) => o.model.id)).toEqual(["t/small", "t/mid", "t/big"]);
+    expect(r.recommended.id).toBe("t/small");
   });
 });
 

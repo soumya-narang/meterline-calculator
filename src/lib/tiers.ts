@@ -25,7 +25,7 @@ export const TIERS: TierTable = {
 
   "openai/gpt-6.3-astra": all(1),
   "openai/gpt-6.2-sol": all(2),
-  "openai/gpt-6.1-terra": { chat: 3, classification: 3, summarisation: 3, rag: 3, code: 3 },
+  "openai/gpt-6.1-terra": { chat: 2, classification: 2, summarisation: 2, rag: 2, code: 2 },
   "openai/gpt-6-luna": { classification: 3 },
 
   "google/gemini-4-argon": all(1),
