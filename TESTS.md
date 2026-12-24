@@ -6,7 +6,7 @@ All tests use [Vitest](https://vitest.dev). They are plain TypeScript functions 
 
 ```bash
 npm install
-npm test                                  # all 58 tests
+npm test                                  # all 66 tests
 npx vitest run src/lib/engine.test.ts     # one file
 npx vitest run -t "double-counted"        # tests whose name contains this text
 ```
@@ -21,6 +21,8 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check and `npm test` on every pu
 | `src/lib/engine.test.ts` | 19 | The cost engine: every lever, the order they are applied in, and honesty about efficient setups |
 | `src/lib/intake.test.ts` | 25 | Validation of LLM output, conversion to form lines, intake fallbacks and guards, saved form state |
 | `src/lib/guards.test.ts` | 4 | The per-IP rate limit and the daily spend cap |
+| `src/lib/stated.test.ts` | 4 | Checking the LLM's claims about what the user stated against the user's own text |
+| `src/lib/advice.test.ts` | 4 | The ranked "what to test first" list and the trade-off sentences |
 | `src/lib/llm.test.ts` | 8 | The Gemini request and response handling, call pricing, and the schema we send (with a fake network) |
 
 The engine tests use a tiny made-up price catalog, so they check the maths rather than today's prices. One test at the end of `engine.test.ts` checks the real catalog.
@@ -52,6 +54,18 @@ The engine tests use a tiny made-up price catalog, so they check the maths rathe
 - the daily budget refuses a reservation that would pass the cap and counts actual cost after settling
 - the daily budget starts again at zero on the next UTC day
 - the configured cap can never exceed $5 a day, whatever the environment says
+
+## `src/lib/stated.test.ts` (did the user really say that?)
+- accepts values the user really wrote
+- flags a stand-in for a model we do not list (from a live run: GPT-3.5 became GPT-6 Luna)
+- flags a model named without its version, or with another version
+- flags what was worked out from a hint, such as "nightly"
+
+## `src/lib/advice.test.ts` (results page wording)
+- the ranked list puts the biggest saving first and drops trivial ones
+- the ranked list never adds up to more than the headline saving
+- warns when an option is in a lower quality tier than today's model
+- says staying put needs no migration
 
 ## `src/lib/llm.test.ts` (Gemini adapter, network faked)
 - sends the key in a header, never in the URL, and asks for JSON

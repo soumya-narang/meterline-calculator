@@ -22,12 +22,12 @@ const QUALITY_OPTIONS = [
 const PROVIDERS = Object.keys(PROVIDER_NAMES) as Provider[];
 
 const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-2 focus:outline-offset-1 focus:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
+  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-2 focus:outline-offset-1 focus:outline-accent dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
 
 function Estimated({ show }: { show: boolean }) {
   if (!show) return null;
   return (
-    <span className="ml-2 inline-block whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+    <span className="whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
       Estimated, please check
     </span>
   );
@@ -45,7 +45,7 @@ function Field({ line, field, label, hint, children }: FieldProps) {
   const id = `${line.id}-${field}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+      <label htmlFor={id} className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-zinc-800 dark:text-zinc-200">
         {label}
         <Estimated show={line.inferred.includes(field)} />
       </label>
@@ -104,7 +104,7 @@ export function LineCard({ line, index, onChange, onRemove }: Props) {
       <legend className="px-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">Workload {index + 1}</legend>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label htmlFor={`${line.id}-label`} className="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <label htmlFor={`${line.id}-label`} className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-zinc-800 dark:text-zinc-200">
             Name
           </label>
           <input

@@ -90,7 +90,7 @@ export function Calculator() {
         <textarea
           id="description"
           rows={4}
-          className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-2 focus:outline-offset-1 focus:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+          className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-2 focus:outline-offset-1 focus:outline-accent dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
           placeholder={EXAMPLE}
           value={state.description}
           aria-describedby="description-privacy description-count"
@@ -104,7 +104,7 @@ export function Calculator() {
             <button
               type="button"
               onClick={() => setState((prev) => ({ ...prev, description: EXAMPLE }))}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm hover:bg-zinc-100 focus:outline-2 focus:outline-indigo-600 dark:border-zinc-700 dark:hover:bg-zinc-900"
+              className="rounded-md border border-zinc-300 px-3 py-2 text-sm hover:bg-zinc-100 focus:outline-2 focus:outline-accent dark:border-zinc-700 dark:hover:bg-zinc-900"
             >
               Use an example
             </button>
@@ -112,7 +112,7 @@ export function Calculator() {
               type="button"
               disabled={status.phase === "loading" || state.description.trim().length === 0 || tooLong}
               onClick={fillFromDescription}
-              className="rounded-md bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 focus:outline-2 focus:outline-offset-2 focus:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md bg-button px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover focus:outline-2 focus:outline-offset-2 focus:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
               {status.phase === "loading" ? "Reading…" : state.lines.length ? "Fill the form (replaces the workloads below)" : "Fill the form for me"}
             </button>
@@ -138,7 +138,7 @@ export function Calculator() {
           type="button"
           onClick={addLine}
           disabled={state.lines.length >= MAX_LINES}
-          className="rounded-md border border-zinc-300 px-4 py-2 text-sm hover:bg-zinc-100 focus:outline-2 focus:outline-indigo-600 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          className="rounded-md border border-zinc-300 px-4 py-2 text-sm hover:bg-zinc-100 focus:outline-2 focus:outline-accent disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
         >
           {state.lines.length === 0 ? "Add a workload by hand" : "Add another workload"}
         </button>
@@ -159,7 +159,7 @@ export function Calculator() {
           type="button"
           disabled={!canCalculate}
           onClick={() => setShowResults(true)}
-          className="rounded-md bg-indigo-700 px-5 py-2.5 font-medium text-white hover:bg-indigo-800 focus:outline-2 focus:outline-offset-2 focus:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-button px-5 py-2.5 font-medium text-white hover:bg-accent-hover focus:outline-2 focus:outline-offset-2 focus:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           Calculate savings
         </button>

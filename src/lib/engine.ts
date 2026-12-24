@@ -70,6 +70,8 @@ export interface Plan {
 export interface LineResult {
   lineId: string;
   current: ModelInfo;
+  /** Quality tier of today's model for this task; undefined if we have not rated it. */
+  currentTier: Tier | undefined;
   recommended: ModelInfo;
   changedModel: boolean;
   routeTo: ModelInfo | null;
@@ -218,7 +220,7 @@ function describe(line: WorkloadLine, current: ModelInfo, plan: Plan, contributi
     parts.push(`move to ${plan.model.name} (tier ${plan.tier} for ${line.task}, which meets your "${line.quality.replace("_", " ")}" requirement)`);
   }
   if (plan.routeTo) {
-    parts.push(`send ${Math.round(plan.routedShare * 100)}% of easy requests to ${plan.routeTo.name}`);
+    parts.push(`send the easiest ${Math.round(plan.routedShare * 100)}% of requests to ${plan.routeTo.name}`);
   }
   if (contributions.caching > 0.01) parts.push("cache the repeated prefix");
   if (contributions.batch > 0.01) parts.push("batch the traffic that can wait");
@@ -263,6 +265,7 @@ export function analyzeLine(line: WorkloadLine, options: EngineOptions = {}): Li
   return {
     lineId: line.id,
     current,
+    currentTier: stay.tier,
     recommended: chosen.model,
     changedModel: chosen.model.id !== current.id,
     routeTo: chosen.routeTo,
