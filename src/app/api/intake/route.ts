@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createGuards, guardConfigFromEnv } from "@/lib/guards";
 import { runIntake } from "@/lib/intake";
-import { callAnthropic, actualUsd, worstCaseUsd } from "@/lib/llm";
+import { callGemini, actualUsd, worstCaseUsd } from "@/lib/llm";
 import { FAILURE_MESSAGES, MAX_INPUT_CHARS } from "@/lib/intake-shared";
 
 // One set of counters per server instance. See the limitation note in src/lib/guards.ts.
@@ -40,9 +40,9 @@ export async function POST(request: Request) {
   const text = typeof body === "object" && body !== null ? (body as { text?: unknown }).text : undefined;
 
   const outcome = await runIntake(text, clientIp(request), {
-    callLlm: callAnthropic,
+    callLlm: callGemini,
     guards,
-    enabled: process.env.INTAKE_ENABLED !== "false" && Boolean(process.env.ANTHROPIC_API_KEY),
+    enabled: process.env.INTAKE_ENABLED !== "false" && Boolean(process.env.GEMINI_API_KEY),
     worstCaseUsd,
     actualUsd,
     makeId: () => randomUUID().slice(0, 8),

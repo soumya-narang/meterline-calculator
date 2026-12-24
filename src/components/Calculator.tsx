@@ -115,6 +115,9 @@ export function Calculator() {
             </button>
           </div>
         </div>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          Your description is sent to Google&apos;s Gemini API, which on its free tier may use it to improve its products. Please do not include secrets or customer data.
+        </p>
         <div aria-live="polite" className="min-h-6 text-sm">
           {status.phase === "done" ? <p className="text-emerald-800 dark:text-emerald-300">{status.message}</p> : null}
           {status.phase === "error" ? <p className="text-amber-900 dark:text-amber-200">{status.message}</p> : null}

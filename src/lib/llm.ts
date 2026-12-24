@@ -1,5 +1,5 @@
 import { LlmTimeoutError, type LlmResult } from "./intake";
-import { MAX_OUTPUT_TOKENS, SYSTEM_PROMPT, TOOL_INPUT_SCHEMA, TOOL_NAME, userMessage } from "./prompt";
+import { MAX_OUTPUT_TOKENS, SYSTEM_PROMPT, TOOL_INPUT_SCHEMA, userMessage } from "./prompt";
 
 /**
  * The only file that talks to an LLM provider, and the only one that reads the API key.
@@ -7,11 +7,15 @@ import { MAX_OUTPUT_TOKENS, SYSTEM_PROMPT, TOOL_INPUT_SCHEMA, TOOL_NAME, userMes
  * To switch provider, replace this file: nothing else depends on it.
  */
 
-const API_URL = "https://api.anthropic.com/v1/messages";
-export const DEFAULT_INTAKE_MODEL = "claude-haiku-5-5";
+const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+export const DEFAULT_INTAKE_MODEL = "gemini-3.6-flash";
 
-/** Claude Haiku 5.5 list prices, per 1M tokens (see PRICING_SOURCES.md). Used for the spend cap. */
-export const INTAKE_PRICE = { inputPerMTok: 0.1, outputPerMTok: 0.5 };
+/**
+ * Paid-tier list prices per 1M tokens, used only to size the spend cap (see PRICING_SOURCES.md).
+ * These are the rates from 2027-01-01, the higher of the two, so the cap errs on the safe side.
+ * On the free tier the real cost is zero; counting it at paid prices just makes the cap stricter.
+ */
+export const INTAKE_PRICE = { inputPerMTok: 1.5, outputPerMTok: 7.5 };
 
 /** Rough characters-per-token for English; deliberately pessimistic so reservations err high. */
 const CHARS_PER_TOKEN = 3;
@@ -25,29 +29,49 @@ export function actualUsd(inputTokens: number, outputTokens: number): number {
   return (inputTokens * INTAKE_PRICE.inputPerMTok + outputTokens * INTAKE_PRICE.outputPerMTok) / 1_000_000;
 }
 
-interface AnthropicResponse {
-  content?: Array<{ type: string; input?: unknown }>;
-  usage?: { input_tokens?: number; output_tokens?: number };
+/**
+ * Gemini accepts a subset of JSON Schema. Our zod schema still enforces every one of these
+ * limits after the call, so dropping them from what we send loses no safety.
+ */
+const UNSUPPORTED_KEYWORDS = new Set(["$schema", "exclusiveMinimum", "minLength", "maxLength"]);
+
+export function forGemini(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(forGemini);
+  if (node && typeof node === "object") {
+    return Object.fromEntries(
+      Object.entries(node)
+        .filter(([key]) => !UNSUPPORTED_KEYWORDS.has(key))
+        .map(([key, value]) => [key, forGemini(value)]),
+    );
+  }
+  return node;
 }
 
-export async function callAnthropic(text: string, signal: AbortSignal): Promise<LlmResult> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is not set");
+interface GeminiResponse {
+  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+}
+
+export async function callGemini(text: string, signal: AbortSignal): Promise<LlmResult> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
+  const model = process.env.INTAKE_MODEL || DEFAULT_INTAKE_MODEL;
 
   let response: Response;
   try {
-    response = await fetch(API_URL, {
+    response = await fetch(`${API_BASE}/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       signal,
-      headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+      headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
-        model: process.env.INTAKE_MODEL || DEFAULT_INTAKE_MODEL,
-        max_tokens: MAX_OUTPUT_TOKENS,
-        temperature: 0,
-        system: SYSTEM_PROMPT,
-        tools: [{ name: TOOL_NAME, description: "Submit the extracted workload lines.", input_schema: TOOL_INPUT_SCHEMA }],
-        tool_choice: { type: "tool", name: TOOL_NAME },
-        messages: [{ role: "user", content: userMessage(text) }],
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: "user", parts: [{ text: userMessage(text) }] }],
+        generationConfig: {
+          temperature: 0,
+          maxOutputTokens: MAX_OUTPUT_TOKENS,
+          responseMimeType: "application/json",
+          responseJsonSchema: forGemini(TOOL_INPUT_SCHEMA),
+        },
       }),
     });
   } catch (err) {
@@ -56,12 +80,20 @@ export async function callAnthropic(text: string, signal: AbortSignal): Promise<
   }
 
   if (!response.ok) throw new Error(`LLM provider returned HTTP ${response.status}`);
-  const body = (await response.json()) as AnthropicResponse;
-  const toolUse = body.content?.find((block) => block.type === "tool_use");
+  const body = (await response.json()) as GeminiResponse;
+  const raw = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+
+  let payload: unknown;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    payload = undefined; // cut off or not JSON: runIntake rejects it as invalid output
+  }
+  const usage = body.usageMetadata;
   return {
-    // Unchecked on purpose: runIntake validates it against the schema.
-    payload: toolUse?.input,
-    inputTokens: body.usage?.input_tokens ?? 0,
-    outputTokens: body.usage?.output_tokens ?? 0,
+    payload,
+    inputTokens: usage?.promptTokenCount ?? 0,
+    // "Thinking" tokens are billed as output, so they count towards the spend cap too.
+    outputTokens: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0),
   };
 }

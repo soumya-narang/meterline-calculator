@@ -38,7 +38,8 @@ export const PERIOD_TO_MONTH: Record<Period, number> = { day: 30, week: 52 / 12,
  */
 export const extractedLineSchema = z.object({
   label: z.string().trim().min(1).max(60),
-  model_id: z.string().max(80).nullable(),
+  /** A catalog id, or "" when the user named no model. */
+  model_id: z.string().max(80),
   volume: z.object({
     count: z.number().finite().positive().max(MAX_REQUESTS_PER_MONTH),
     per: PERIOD_ENUM,
@@ -118,7 +119,7 @@ export function newLine(id: string): FormLine {
  */
 export function extractionToFormLines(extraction: Extraction, makeId: () => string): FormLine[] {
   return extraction.lines.map((l) => {
-    const known = l.model_id !== null && KNOWN_MODEL_IDS.has(l.model_id);
+    const known = KNOWN_MODEL_IDS.has(l.model_id);
     const inferred = new Set<FieldKey>(l.inferred_fields);
     if (!known) inferred.add("modelId");
     return {
