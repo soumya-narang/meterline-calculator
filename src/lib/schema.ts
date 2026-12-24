@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MODELS } from "./models";
 import type { WorkloadLine } from "./engine";
+import { unstatedFields } from "./stated";
 
 /**
  * One schema for every place a workload line enters the app: the AI intake output,
@@ -52,6 +53,8 @@ export const extractedLineSchema = z.object({
   batchable_share: z.number().finite().min(0).max(1),
   inferred_fields: z.array(z.enum(FIELD_KEYS)).max(FIELD_KEYS.length),
 });
+
+export type ExtractedLine = z.infer<typeof extractedLineSchema>;
 
 export const extractionSchema = z.object({
   lines: z.array(extractedLineSchema).max(MAX_LINES),
@@ -116,11 +119,12 @@ export function newLine(id: string): FormLine {
 /**
  * Turn validated LLM output into form lines. The multiplication happens here, in code.
  * A model id we do not know becomes "" (the user must pick) and is flagged as estimated.
+ * A value is also flagged when `sourceText` does not back it up, whatever the LLM claimed.
  */
-export function extractionToFormLines(extraction: Extraction, makeId: () => string): FormLine[] {
+export function extractionToFormLines(extraction: Extraction, makeId: () => string, sourceText: string): FormLine[] {
   return extraction.lines.map((l) => {
     const known = KNOWN_MODEL_IDS.has(l.model_id);
-    const inferred = new Set<FieldKey>(l.inferred_fields);
+    const inferred = new Set<FieldKey>([...l.inferred_fields, ...unstatedFields(l, sourceText)]);
     if (!known) inferred.add("modelId");
     return {
       id: makeId(),

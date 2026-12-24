@@ -73,5 +73,5 @@ export async function runIntake(
   if (!parsed.success) return fail("invalid_output");
   if (parsed.data.lines.length === 0) return fail("no_workload");
 
-  return { ok: true, lines: extractionToFormLines(parsed.data, deps.makeId) };
+  return { ok: true, lines: extractionToFormLines(parsed.data, deps.makeId, text) };
 }

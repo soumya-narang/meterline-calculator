@@ -62,22 +62,22 @@ describe("turning extraction into form lines", () => {
   const line = (over: object) => extractionSchema.parse({ lines: [{ ...goodLine, ...over }] });
 
   it("converts volume to a month in code, not in the model", () => {
-    const daily = extractionToFormLines(line({ volume: { count: 200000, per: "day" } }), makeId);
+    const daily = extractionToFormLines(line({ volume: { count: 200000, per: "day" } }), makeId, TEXT);
     expect(daily[0].requestsPerMonth).toBe(6_000_000);
-    const yearly = extractionToFormLines(line({ volume: { count: 120000, per: "year" } }), makeId);
+    const yearly = extractionToFormLines(line({ volume: { count: 120000, per: "year" } }), makeId, TEXT);
     expect(yearly[0].requestsPerMonth).toBe(10_000);
   });
 
   it("blanks a model id that is not in our catalog and marks it as needing a choice", () => {
-    const [l] = extractionToFormLines(line({ model_id: "openai/gpt-4-turbo", inferred_fields: [] }), makeId);
+    const [l] = extractionToFormLines(line({ model_id: "openai/gpt-4-turbo", inferred_fields: [] }), makeId, TEXT);
     expect(l.modelId).toBe("");
     expect(l.inferred).toContain("modelId");
   });
 
   it("keeps the model id and the inferred flags when the model is known", () => {
-    const [l] = extractionToFormLines(line({}), makeId);
+    const [l] = extractionToFormLines(line({}), makeId, TEXT);
     expect(l.modelId).toBe("openai/gpt-6.3-astra");
-    expect(l.inferred).toEqual(["inputTokens", "outputTokens", "quality"]);
+    expect(l.inferred).toEqual(expect.arrayContaining(["inputTokens", "outputTokens", "quality"]));
   });
 });
 
@@ -167,7 +167,7 @@ describe("saved form state", () => {
     const saved = {
       v: 1,
       description: "my bot",
-      lines: extractionToFormLines(extractionSchema.parse(goodPayload), () => "a1"),
+      lines: extractionToFormLines(extractionSchema.parse(goodPayload), () => "a1", TEXT),
     };
     expect(loadState(JSON.stringify(saved))).toEqual(saved);
   });
