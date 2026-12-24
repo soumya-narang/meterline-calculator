@@ -81,6 +81,9 @@ export function Calculator() {
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           Optional. Write it in your own words and we will fill in the form for you to check. Or skip this and use the form directly.
         </p>
+        <p id="description-privacy" className="text-sm text-zinc-600 dark:text-zinc-400">
+          This text is sent to Google&apos;s Gemini API, and Google may use it to improve its products. Please leave out names, customer data and secrets.
+        </p>
         <label htmlFor="description" className="sr-only">
           Describe how you use LLM APIs
         </label>
@@ -90,7 +93,7 @@ export function Calculator() {
           className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-2 focus:outline-offset-1 focus:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
           placeholder={EXAMPLE}
           value={state.description}
-          aria-describedby="description-count"
+          aria-describedby="description-privacy description-count"
           onChange={(e) => setState((prev) => ({ ...prev, description: e.target.value }))}
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -115,9 +118,6 @@ export function Calculator() {
             </button>
           </div>
         </div>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          Your description is sent to Google&apos;s Gemini API, which on its free tier may use it to improve its products. Please do not include secrets or customer data.
-        </p>
         <div aria-live="polite" className="min-h-6 text-sm">
           {status.phase === "done" ? <p className="text-emerald-800 dark:text-emerald-300">{status.message}</p> : null}
           {status.phase === "error" ? <p className="text-amber-900 dark:text-amber-200">{status.message}</p> : null}

@@ -125,7 +125,7 @@ export function extractionToFormLines(extraction: Extraction, makeId: () => stri
     return {
       id: makeId(),
       label: l.label,
-      modelId: known ? (l.model_id as string) : "",
+      modelId: known ? l.model_id : "",
       requestsPerMonth: Math.round(l.volume.count * PERIOD_TO_MONTH[l.volume.per]),
       inputTokens: l.input_tokens,
       outputTokens: l.output_tokens,

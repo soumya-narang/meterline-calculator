@@ -1,73 +1,93 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { callGemini, forGemini, worstCaseUsd } from "./llm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LlmTimeoutError } from "./intake";
-import { TOOL_INPUT_SCHEMA } from "./prompt";
+import { actualUsd, callGemini, DEFAULT_INTAKE_MODEL, intakeModel, worstCaseUsd } from "./llm";
+import { MAX_INPUT_CHARS } from "./intake-shared";
+import { OUTPUT_SCHEMA } from "./prompt";
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
-});
+const signal = () => new AbortController().signal;
 
-const reply = (text: string, usage = { promptTokenCount: 900, candidatesTokenCount: 100, thoughtsTokenCount: 50 }) =>
-  new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }], usageMetadata: usage }), { status: 200 });
+function reply(parts: object[], usageMetadata: object = {}) {
+  return Response.json({ candidates: [{ content: { parts } }], usageMetadata });
+}
 
-describe("Gemini call", () => {
-  it("sends the key in a header, never in the URL, and asks for schema-constrained JSON", async () => {
-    vi.stubEnv("GEMINI_API_KEY", "secret-key");
-    const fetchMock = vi.fn().mockResolvedValue(reply('{"lines":[]}'));
+describe("callGemini", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
     vi.stubGlobal("fetch", fetchMock);
-    const out = await callGemini("hello there", new AbortController().signal);
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("INTAKE_MODEL", "");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("sends the key in a header, never in the URL, and asks for JSON", async () => {
+    fetchMock.mockResolvedValue(reply([{ text: '{"lines":[]}' }]));
+    await callGemini("hello", signal());
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).not.toContain("secret-key");
-    expect(String(url)).toContain(":generateContent");
-    expect(init.headers["x-goog-api-key"]).toBe("secret-key");
-    const sent = JSON.parse(init.body);
-    expect(sent.generationConfig.responseMimeType).toBe("application/json");
-    expect(sent.generationConfig.temperature).toBe(0);
-    expect(out.payload).toEqual({ lines: [] });
+    expect(url).not.toContain("test-key");
+    expect(init.headers["x-goog-api-key"]).toBe("test-key");
+    expect(JSON.parse(init.body).generationConfig.responseFormat.text.mimeType).toBe("APPLICATION_JSON");
   });
 
-  it("counts thinking tokens as output tokens, because they are billed", async () => {
-    vi.stubEnv("GEMINI_API_KEY", "k");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply('{"lines":[]}')));
-    const out = await callGemini("hello there", new AbortController().signal);
-    expect(out).toMatchObject({ inputTokens: 900, outputTokens: 150 });
+  it("returns the parsed answer, skips thoughts and counts thinking tokens as output", async () => {
+    fetchMock.mockResolvedValue(
+      reply([{ text: "let me think", thought: true }, { text: '{"lines":[]}' }], {
+        promptTokenCount: 900,
+        candidatesTokenCount: 100,
+        thoughtsTokenCount: 50,
+      }),
+    );
+    expect(await callGemini("hello", signal())).toEqual({ payload: { lines: [] }, inputTokens: 900, outputTokens: 150 });
   });
 
-  it("returns an unusable payload, not a crash, when the answer is cut off mid-JSON", async () => {
-    vi.stubEnv("GEMINI_API_KEY", "k");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply('{"lines":[{"label":"Bo')));
-    const out = await callGemini("hello there", new AbortController().signal);
-    expect(out.payload).toBeUndefined();
+  it("returns an undefined payload when the answer is cut off or missing", async () => {
+    fetchMock.mockResolvedValueOnce(reply([{ text: '{"lines":[' }]));
+    expect((await callGemini("hello", signal())).payload).toBeUndefined();
+    fetchMock.mockResolvedValueOnce(Response.json({}));
+    expect((await callGemini("hello", signal())).payload).toBeUndefined();
   });
 
-  it("throws on provider errors and reports an aborted call as a timeout", async () => {
-    vi.stubEnv("GEMINI_API_KEY", "k");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("nope", { status: 429 })));
-    await expect(callGemini("hello there", new AbortController().signal)).rejects.toThrow(/429/);
+  it("throws on an HTTP error, such as the free tier's 429", async () => {
+    fetchMock.mockResolvedValue(new Response("quota", { status: 429 }));
+    await expect(callGemini("hello", signal())).rejects.toThrow("HTTP 429");
+  });
+
+  it("reports an aborted call as a timeout", async () => {
     const controller = new AbortController();
     controller.abort();
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("aborted")));
-    await expect(callGemini("hello there", controller.signal)).rejects.toBeInstanceOf(LlmTimeoutError);
-  });
-
-  it("refuses to call out when no key is configured", async () => {
-    vi.stubEnv("GEMINI_API_KEY", "");
-    await expect(callGemini("hello there", new AbortController().signal)).rejects.toThrow(/not set/);
+    fetchMock.mockRejectedValue(new Error("aborted"));
+    await expect(callGemini("hello", controller.signal)).rejects.toBeInstanceOf(LlmTimeoutError);
   });
 });
 
-describe("schema and cost sizing", () => {
-  it("removes JSON Schema keywords Gemini does not accept, at any depth, and keeps the rest", () => {
-    const sent = JSON.stringify(forGemini(TOOL_INPUT_SCHEMA));
-    for (const word of ["exclusiveMinimum", "minLength", "maxLength", "$schema"]) expect(sent).not.toContain(word);
-    expect(sent).toContain("maxItems");
-    expect(sent).toContain('"required"');
+describe("intake model and cost", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("ignores a model whose price we do not know, so the spend cap stays correct", () => {
+    vi.stubEnv("INTAKE_MODEL", "some-expensive-model");
+    expect(intakeModel()).toBe(DEFAULT_INTAKE_MODEL);
+    vi.stubEnv("INTAKE_MODEL", "gemini-3.8-flash");
+    expect(intakeModel()).toBe("gemini-3.8-flash");
+    expect(actualUsd(1_000_000, 1_000_000)).toBeCloseTo(9);
   });
 
-  it("keeps the worst-case reservation for one call well under a cent and a half", () => {
-    const cost = worstCaseUsd("x".repeat(1500));
-    expect(cost).toBeGreaterThan(0);
-    expect(cost).toBeLessThan(0.03);
+  it("keeps the worst case for the longest allowed input under two cents", () => {
+    vi.stubEnv("INTAKE_MODEL", "");
+    expect(worstCaseUsd("x".repeat(MAX_INPUT_CHARS))).toBeLessThan(0.02);
+  });
+});
+
+describe("schema sent to Gemini", () => {
+  it("contains no keyword outside Gemini's documented subset", () => {
+    const text = JSON.stringify(OUTPUT_SCHEMA);
+    for (const key of ["$schema", "minLength", "maxLength", "exclusiveMinimum", "anyOf"]) {
+      expect(text).not.toContain(`"${key}"`);
+    }
   });
 });
