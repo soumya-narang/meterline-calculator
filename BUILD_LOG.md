@@ -40,6 +40,20 @@
 
 
 
+## Day 4 — 2026-12-24
+
+**Hours worked:** 
+
+**Shipped today:** Live Gemini intake with a code check on every estimated value, redesigned results page with savings chart and ranked actions, shareable public reports with preview images, Supabase database, caching minimums and corrected prices in the cost engine, first drafts of GTM.md and UNIT_ECONOMICS.md.
+
+**Learned:** A prompt rule only covers the cases you thought of. I told the model to flag guesses, using 'nightly' as the example, and it still missed 'overnight'. Now code checks the values against the user's text. Providers ignore repeated text below a minimum size, such as 1,024 tokens for OpenAI. A short prompt saves nothing, however often it repeats.
+
+**Stuck on:** The AI intake kept failing on the live site. We suspected the request format, then the API key, and both were wrong. The Vercel log showed our schema had too many limits, so we removed them and let our own code check the values. A shared report showed a $6,221 saving that couldn't exist, because the prompt was too short to cache. We added each provider's minimum, and the same link now says 'already efficient'.
+
+**Tomorrow:** Lead form, report email, price-drop signup, and rate limits and the spend cap moved into the database.
+
+
+
 ## Assumptions
 
 The brief says to make a reasonable assumption and write it down. These are ours.
