@@ -27,8 +27,8 @@ Source: https://developers.openai.com/api/docs/pricing (stored copy retrieved 20
 ## Google (Gemini)
 Source: https://ai.google.dev/gemini-api/docs/pricing (stored copy retrieved 2026-10-27, **older than the others**; only the first 100,000 of about 170,000 characters were read)
 - Gemini 4 Argon: input $4 / output $20 per 1M tokens, cached input $0.20, batch $2 / $10, batch cached $0.10. These are the rates from 2026-12-01; the page showed $2 / $10 before that date — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
-- Gemini 3.8 Flash: input $0.75 / output $3.75, cached input $0.075 plus $0.50 per 1M tokens per hour storage, batch $0.375 / $1.875, batch cached $0.0375. **Rates double on 2027-01-01** ($1.50 / $7.50) — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
-- Gemini 3.5 Flash-Lite: input $0.30 / output $2.50, cached input $0.03 plus $1.00 per 1M tokens per hour storage, batch $0.15 / $1.25, batch cached $0.02 — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
+- Gemini 3.8 Flash: input $1.50 / output $7.50 per 1M tokens, cached input $0.15 plus $1.00 per 1M tokens per hour storage, batch $0.75 / $3.75, batch cached $0.075. **These are the announced rates from 2027-01-01.** Until 2026-12-31 every rate is half of this. We use the new rates already, because a saved report would otherwise recommend a price that ends within days — https://aistudio.google.com/docs/pricing — checked 2026-12-24
+- Gemini 3.5 Flash-Lite: input $0.30 / output $2.50 per 1M tokens, cached input $0.03 plus $1.00 per 1M tokens per hour storage, batch $0.15 / $1.25, batch cached $0.015 — https://aistudio.google.com/docs/pricing — checked 2026-12-24
 
 ### Used by our own intake (not in the calculator)
 - Gemini 3.6 Flash: same rates and same 2027-01-01 increase as Gemini 3.8 Flash. The spend cap counts both at the higher 2027 rates — https://aistudio.google.com/docs/pricing — checked 2026-12-24

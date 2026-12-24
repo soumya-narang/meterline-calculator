@@ -67,11 +67,11 @@ export const MODELS: ModelInfo[] = [
     input: 4, output: 20, cachedRead: 0.2, batch: { input: 2, output: 10, cachedRead: 0.1 },
     notes: "Rate in force since 2026-12-01; it was $2/$10 before that." },
   { id: "google/gemini-3.8-flash", provider: "google", name: "Gemini 3.8 Flash", sizeClass: "mid",
-    input: 0.75, output: 3.75, cachedRead: 0.075, cacheStoragePerMTokHour: 0.5,
-    batch: { input: 0.375, output: 1.875, cachedRead: 0.0375 },
-    notes: "Rates double on 2027-01-01 ($1.50 / $7.50)." },
+    input: 1.5, output: 7.5, cachedRead: 0.15, cacheStoragePerMTokHour: 1,
+    batch: { input: 0.75, output: 3.75, cachedRead: 0.075 },
+    notes: "Google's announced rates from 2027-01-01. Half of this until 2026-12-31, but reports outlive the change." },
   { id: "google/gemini-3.5-flash-lite", provider: "google", name: "Gemini 3.5 Flash-Lite", sizeClass: "small",
-    input: 0.3, output: 2.5, cachedRead: 0.03, cacheStoragePerMTokHour: 1, batch: { input: 0.15, output: 1.25, cachedRead: 0.02 } },
+    input: 0.3, output: 2.5, cachedRead: 0.03, cacheStoragePerMTokHour: 1, batch: { input: 0.15, output: 1.25, cachedRead: 0.015 } },
 
   // --- Mistral ---
   { id: "mistral/large-3", provider: "mistral", name: "Mistral Large 3", sizeClass: "flagship",
