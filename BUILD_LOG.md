@@ -54,6 +54,20 @@
 
 
 
+## Day 5 — 2026-12-25
+
+**Hours worked:** 4
+
+**Shipped today:** Save form with optional details, report email through Resend, price-drop signup, call request for high savings, homepage FAQ, and rate limits and the daily spend cap moved into the database. First drafts of the README, ARCHITECTURE, LANDING_COPY and METRICS.
+
+**Learned:** A limit kept in memory isn't a real limit on Vercel. The site can run as several copies, each with its own count, and the count is lost on a restart. The database holds one shared count, and it reserves the money before the AI call, so visitors arriving together can't go past the cap. I also learned that Resend only delivers to my own address until we verify a domain.
+
+**Stuck on:** I went to write RETRO.md and found that it didn't exist. I had assumed all the required files were in place. Checking the repo against the brief showed that several documents were still only on my laptop, and that three lines in CUSTOMER_CONVERSATIONS.md were out of date.
+
+**Tomorrow:** Lighthouse on the live site, demo video, final price checks, and one last check of every required file against the brief.
+
+
+
 ## Assumptions
 
 The brief says to make a reasonable assumption and write it down. These are ours.
