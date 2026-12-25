@@ -67,5 +67,6 @@ Providers ignore a repeated prefix below a minimum size, so the engine gives sho
 - DeepSeek and Together AI publish no number. We assume 1,024 tokens (`DEFAULT_CACHE_MIN_TOKENS`) — https://api-docs.deepseek.com/guides/kv_cache, https://docs.together.ai/docs/inference/chat/prompt-caching — checked 2026-12-24
 
 ## Not included
+- **A DeepSeek mid-tier.** Its price page lists two current models, so we include its flagship and its smallest. Every other provider has all three sizes.
 - **Groq.** Its pricing page did not load as a price list through our tools (it returned a marketing page), so no Groq price is used. Together AI serves the open-weight row instead.
 - **Meterline's discount.** A flat 20% off list price is a stated assumption from the product brief, not a published price.

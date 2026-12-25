@@ -15,7 +15,7 @@ Three short calls (10–15 minutes) with people whose teams pay for LLM APIs, he
 
 **Most surprising:** They had already spotted, without prompting, that caching and batch both fit their ticket summariser, yet had never measured either. The gap is not awareness, it is that nobody has the time to check.
 
-**What it changed:** I added a "Test before you switch" note under every model-switch recommendation, telling the reader to run about 50 of their own examples through both models, and I made the assumptions panel open by default instead of hidden. Both were built on 23 December.
+**What it changed:** Every model switch now comes with a test: run about 50 of your own examples through both models and compare. I also made the assumptions panel open by default instead of hidden.
 
 ## Conversation 2: B., product engineer building API-powered features, early-stage startup
 **Monthly LLM spend:** Unknown to them. They do not see the invoices and would not guess.
@@ -30,7 +30,7 @@ Three short calls (10–15 minutes) with people whose teams pay for LLM APIs, he
 
 **Most surprising:** The person who knows the features best cannot see what they cost. That is the reverse of what I assumed when I designed the form.
 
-**What it changed:** The tool never needs a dollar figure to work: it starts from requests and token counts, and the spend question on the email form will be optional with an "I don't know" choice (planned for Day 5). It also confirmed that each workload keeps its own "can wait 24 hours" share rather than one setting for the whole app. Their idea of helping a team build a small comparison set is on the list for the optional live spot-check feature, not built.
+**What it changed:** The tool never needs a dollar figure to work: it starts from requests and token counts, and the spend question on the save form is optional, with an "I don't know" choice. It also confirmed that each workload keeps its own "can wait 24 hours" share rather than one setting for the whole app. Their idea of helping a team build a small comparison set is on the list for the optional live spot-check feature, not built.
 
 ## Conversation 3: C., engineering and platform lead responsible for monitoring API usage, growth-stage company
 **Monthly LLM spend:** "in the low thousands per month across our API usage", across more than one feature.
@@ -45,4 +45,4 @@ Three short calls (10–15 minutes) with people whose teams pay for LLM APIs, he
 
 **Most surprising:** Without being told how the cost engine works, they described its hardest rule, no double-counting, as the thing that would make the tool trustworthy rather than "another calculator".
 
-**What it changed:** It confirmed the engine's fixed lever order and the test that proves levers add up exactly. On the results page I now list each lever's contribution in the order applied. A ranked "what to test first" list, sorted by saving, is planned for Day 4.
+**What it changed:** It confirmed the engine's fixed lever order and the test that proves levers add up exactly. On the results page I now list each lever's contribution in the order applied. Their ranked list became the "What to test first" section, sorted by saving, with a note on what to check for each change.
