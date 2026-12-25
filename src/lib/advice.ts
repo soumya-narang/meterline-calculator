@@ -28,6 +28,9 @@ export interface Action {
 /** Below this monthly self-serve saving we tell people their setup is already efficient. */
 export const EFFICIENT_BELOW_USD = 50;
 
+/** Above this total monthly saving we bring up Meterline and offer a call. */
+export const METERLINE_FROM_USD = 1000;
+
 /** Savings below this are left out of the list: not worth an engineer's time. */
 export const MIN_ACTION_USD = 1;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { EFFICIENT_BELOW_USD, rankActions, tradeoff } from "@/lib/advice";
+import { EFFICIENT_BELOW_USD, METERLINE_FROM_USD, rankActions, tradeoff } from "@/lib/advice";
 import {
   CACHE_HIT_RATE,
   EASY_SHARE,
@@ -16,9 +16,6 @@ import { toWorkloadLine } from "@/lib/schema";
 import type { ReportLine } from "@/lib/reports";
 import { SavingsChart } from "./SavingsChart";
 import { TIER_LABEL, pct, usd } from "./format";
-
-/** Above this total monthly saving we bring up Meterline. */
-const METERLINE_FROM_USD = 1000;
 
 function Headline({ result, shared }: { result: WorkloadResult; shared: boolean }) {
   const saving = result.selfServeSavingsMonthly;
@@ -114,6 +111,11 @@ export function Results({ lines, shared = false }: { lines: ReportLine[]; shared
             <p className="mt-1 max-w-prose text-zinc-700 dark:text-zinc-300">
               Meterline sells committed capacity at a flat {pct(METERLINE_DISCOUNT)} below list price. On top of your own changes, that brings the total to {usd(result.totalSavingsMonthly)} a month, or {usd(result.totalSavingsAnnual)} a year.
             </p>
+            {shared ? null : (
+              <a href="#save" className="mt-3 inline-block font-medium underline underline-offset-4 focus:outline-2 focus:outline-offset-2 focus:outline-accent">
+                Ask for a call
+              </a>
+            )}
           </div>
         ) : null}
       </div>

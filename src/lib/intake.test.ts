@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createGuards } from "./guards";
+import { createMemoryGuards } from "./guards";
 import { LlmTimeoutError, runIntake, type IntakeDeps, type LlmResult } from "./intake";
 import { MAX_INPUT_CHARS } from "./intake-shared";
 import { extractionSchema, extractionToFormLines, loadState, EMPTY_STATE } from "./schema";
@@ -23,7 +23,7 @@ function deps(over: Partial<IntakeDeps> = {}, payload: unknown = goodPayload): I
   const result: LlmResult = { payload, inputTokens: 1000, outputTokens: 200 };
   return {
     callLlm: vi.fn().mockResolvedValue(result),
-    guards: createGuards({ maxPerWindow: 3, windowMs: 60_000, dailyBudgetUsd: 1 }),
+    guards: createMemoryGuards({ maxPerWindow: 3, windowMs: 60_000, dailyBudgetUsd: 1 }),
     enabled: true,
     worstCaseUsd: () => 0.001,
     actualUsd: () => 0.0002,
@@ -142,6 +142,14 @@ describe("runIntake: guards run before any money is spent", () => {
     expect(d.callLlm).toHaveBeenCalledTimes(1);
   });
 
+  it("does not call the LLM when the limits cannot be checked", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken = { ...createMemoryGuards({ maxPerWindow: 3, windowMs: 60_000, dailyBudgetUsd: 1 }), reserve: vi.fn().mockRejectedValue(new Error("database down")) };
+    const d = deps({ guards: broken });
+    expect(await runIntake(TEXT, "1.1.1.1", d)).toMatchObject({ ok: false, code: "llm_failed" });
+    expect(d.callLlm).not.toHaveBeenCalled();
+  });
+
   it("is off when disabled", async () => {
     const d = deps({ enabled: false });
     expect(await runIntake(TEXT, "1.1.1.1", d)).toMatchObject({ code: "disabled" });
@@ -151,7 +159,8 @@ describe("runIntake: guards run before any money is spent", () => {
   it("keeps the reservation when the call fails, because it may have been billed", async () => {
     const d = deps({ callLlm: vi.fn().mockRejectedValue(new Error("boom")), worstCaseUsd: () => 0.4 });
     await runIntake(TEXT, "1.1.1.1", d);
-    expect(d.guards.spentToday()).toBeCloseTo(0.4, 9);
+    expect(await d.guards.reserve(0.7)).toBeNull(); // $0.40 of the $1 is still counted
+    expect(await d.guards.reserve(0.6)).not.toBeNull();
   });
 });
 

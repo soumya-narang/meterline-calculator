@@ -1,21 +1,18 @@
 import { clientIp } from "@/lib/client-ip";
-import { saveReport } from "@/lib/db";
-import { createGuards } from "@/lib/guards";
+import { saveReport, takeHit } from "@/lib/db";
 import { newReportId, parseReportLines } from "@/lib/reports";
 
 /** Six full lines are about 2 KB, so anything near this size is not one of our reports. */
 const MAX_BODY_CHARS = 10_000;
 
-// Counted per server instance for now, like the intake limit. See src/lib/guards.ts.
-const guards = createGuards({ maxPerWindow: 20, windowMs: 60 * 60 * 1000, dailyBudgetUsd: 0 });
+/** Links one visitor can create per hour. */
+const MAX_PER_IP = 20;
 
 function fail(status: number, message: string) {
   return Response.json({ ok: false, message }, { status });
 }
 
 export async function POST(request: Request) {
-  if (!guards.checkRate(clientIp(request)).ok) return fail(429, "You have made a lot of links already. Please try again in an hour.");
-
   const text = await request.text();
   if (text.length > MAX_BODY_CHARS) return fail(413, "This report is too large to share.");
   let lines;
@@ -28,6 +25,9 @@ export async function POST(request: Request) {
 
   const id = newReportId();
   try {
+    if ((await takeHit("report", clientIp(request), MAX_PER_IP, 60 * 60)) > 0) {
+      return fail(429, "You have made a lot of links already. Please try again in an hour.");
+    }
     await saveReport(id, lines);
   } catch (err) {
     console.error("Saving a report failed:", err);

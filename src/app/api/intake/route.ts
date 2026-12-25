@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { clientIp } from "@/lib/client-ip";
-import { createGuards, guardConfigFromEnv } from "@/lib/guards";
+import { guardsFromEnv } from "@/lib/guards";
 import { runIntake } from "@/lib/intake";
 import { callGemini, actualUsd, worstCaseUsd } from "@/lib/llm";
 import { FAILURE_MESSAGES, MAX_INPUT_CHARS } from "@/lib/intake-shared";
 
-// One set of counters per server instance. See the limitation note in src/lib/guards.ts.
-const guards = createGuards(guardConfigFromEnv(process.env));
+const guards = guardsFromEnv(process.env);
 
 const STATUS = {
   disabled: 503,
@@ -34,6 +33,8 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, code: "too_short", message: FAILURE_MESSAGES.too_short }, { status: 400 });
   }
   const text = typeof body === "object" && body !== null ? (body as { text?: unknown }).text : undefined;
+
+  if (!guards) return Response.json({ ok: false, code: "disabled", message: FAILURE_MESSAGES.disabled }, { status: STATUS.disabled });
 
   const outcome = await runIntake(text, clientIp(request), {
     callLlm: callGemini,

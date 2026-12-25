@@ -6,7 +6,7 @@ All tests use [Vitest](https://vitest.dev). They are plain TypeScript functions 
 
 ```bash
 npm install
-npm test                                  # all 75 tests
+npm test                                  # all 82 tests
 npx vitest run src/lib/engine.test.ts     # one file
 npx vitest run -t "double-counted"        # tests whose name contains this text
 ```
@@ -19,8 +19,9 @@ CI (`.github/workflows/ci.yml`) runs lint, type-check and `npm test` on every pu
 |---|---|---|
 | `src/lib/cost.test.ts` | 2 | The base monthly-cost formula |
 | `src/lib/engine.test.ts` | 22 | The cost engine: every lever, the order they are applied in, and honesty about efficient setups |
-| `src/lib/intake.test.ts` | 25 | Validation of LLM output, conversion to form lines, intake fallbacks and guards, saved form state |
-| `src/lib/guards.test.ts` | 4 | The per-IP rate limit and the daily spend cap |
+| `src/lib/intake.test.ts` | 26 | Validation of LLM output, conversion to form lines, intake fallbacks and guards, saved form state |
+| `src/lib/guards.test.ts` | 5 | The per-visitor rate limit and the daily spend cap, in memory and through the database |
+| `src/lib/leads.test.ts` | 5 | The save form: its rules, where personal details go, and what happens when the email fails |
 | `src/lib/stated.test.ts` | 4 | Checking the LLM's claims about what the user stated against the user's own text |
 | `src/lib/advice.test.ts` | 4 | The ranked "what to test first" list and the trade-off sentences |
 | `src/lib/reports.test.ts` | 6 | What a public report can contain, report ids, and saving and loading (with a fake database) |
@@ -48,14 +49,20 @@ The engine tests use a tiny made-up price catalog, so they check the maths rathe
 - **validating LLM output (9):** accepts a well-formed extraction; rejects a share above 1, a negative volume, a volume given as text, an unknown task, zero input tokens, an unknown inferred field name, an absurd token count; rejects more than six lines and payloads that are not objects
 - **turning extraction into form lines (3):** converts volume to a month in code, not in the model; blanks a model id that is not in our catalog and marks it as needing a choice; keeps the model id and inferred flags when the model is known
 - **success and fallbacks (6):** returns validated lines on success; falls back to the manual form when the model returns invalid data, when the provider call throws, and on timeout (both a reported timeout and a call that outlives the limit); says so when the text contains no workload
-- **guards run before any money is spent (5):** rejects too-short and too-long input without calling the LLM; rate limits per IP but not across IPs; stops at the daily budget and never calls the LLM once it is spent; is off when disabled; keeps the reservation when the call fails, because it may have been billed
+- **guards run before any money is spent (6):** does not call the LLM when the limits cannot be checked; rejects too-short and too-long input without calling the LLM; rate limits per IP but not across IPs; stops at the daily budget and never calls the LLM once it is spent; is off when disabled; keeps the reservation when the call fails, because it may have been billed
 - **saved form state (2):** falls back to an empty form for missing, broken or outdated storage; restores a valid saved state exactly
 
 ## `src/lib/guards.test.ts`
-- the rate limit allows the limit, blocks the next call, and frees up after the window
-- the daily budget refuses a reservation that would pass the cap and counts actual cost after settling
-- the daily budget starts again at zero on the next UTC day
+- **in memory:** allows the limit, blocks the next call, and frees up after the window; refuses to pass the daily cap, counts real cost after settling, and resets the next UTC day
+- **in the database:** asks the database, sends no readable IP address, and respects a refusal; switches the AI helper off in production if there is no database to count spending
 - the configured cap can never exceed $5 a day, whatever the environment says
+
+## `src/lib/leads.test.ts` (save form, with database and email faked)
+- needs only an email, tidies it, and stores empty boxes as no answer
+- rejects a bad email, an unknown spend band and overlong text
+- **keeps the email and company out of the public report, and puts them in the private table**
+- still saves the lead and says so honestly when the email cannot be sent
+- saves and sends nothing for a bot, a bad email or a visitor over the limit
 
 ## `src/lib/stated.test.ts` (did the user really say that?)
 - accepts values the user really wrote
@@ -88,5 +95,6 @@ The engine tests use a tiny made-up price catalog, so they check the maths rathe
 - the schema sent to Gemini leaves out the numeric and length limits that made Gemini reject it
 
 ## Not covered by automated tests (yet)
+- The SQL functions in `supabase/limits-and-leads.sql`. We ran them by hand on Postgres 16: of 60 simultaneous reservations of $0.10 against a $2 cap, exactly 20 were accepted.
 - The React components (form, results). They are checked by hand; browser tests are a candidate for later.
 - The live LLM call. It needs a real API key, so it is exercised manually with the inputs listed in `PROMPTS.md`.

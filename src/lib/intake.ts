@@ -1,4 +1,4 @@
-import type { Guards } from "./guards";
+import type { Guards, RateResult, Reservation } from "./guards";
 import { extractionSchema, extractionToFormLines } from "./schema";
 import {
   FAILURE_MESSAGES,
@@ -48,11 +48,18 @@ export async function runIntake(
   if (text.length < MIN_INPUT_CHARS) return fail("too_short");
   if (text.length > MAX_INPUT_CHARS) return fail("too_long");
 
-  const rate = deps.guards.checkRate(ip);
-  if (!rate.ok) return fail("rate_limited", { retryAfterSec: rate.retryAfterSec });
-
-  const reserved = deps.worstCaseUsd(text);
-  if (!deps.guards.reserve(reserved)) return fail("budget_exhausted");
+  let rate: RateResult;
+  let reservation: Reservation | null;
+  try {
+    rate = await deps.guards.checkRate(ip);
+    if (!rate.ok) return fail("rate_limited", { retryAfterSec: rate.retryAfterSec });
+    reservation = await deps.guards.reserve(deps.worstCaseUsd(text));
+  } catch (err) {
+    // If we cannot count the money, we do not spend it.
+    console.error("Checking the intake limits failed:", err);
+    return fail("llm_failed");
+  }
+  if (!reservation) return fail("budget_exhausted");
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), deps.timeoutMs);
@@ -67,7 +74,12 @@ export async function runIntake(
     clearTimeout(timer);
   }
 
-  deps.guards.settle(reserved, deps.actualUsd(result.inputTokens, result.outputTokens));
+  try {
+    await deps.guards.settle(reservation, deps.actualUsd(result.inputTokens, result.outputTokens));
+  } catch (err) {
+    // The larger reserved amount stays counted, which is the safe side. The visitor still gets an answer.
+    console.error("Settling the LLM cost failed:", err);
+  }
 
   const parsed = extractionSchema.safeParse(result.payload);
   if (!parsed.success) return fail("invalid_output");
