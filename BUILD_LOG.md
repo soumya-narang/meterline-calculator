@@ -68,3 +68,6 @@ The brief says to make a reasonable assumption and write it down. These are ours
 - Meterline's 20% comes off the bill after every other change, and is shown separately because it has to be bought.
 - The intake uses Gemini's free tier, so visitors are told that Google may use their text.
 - The app is called Stepdown. We have not checked trademarks.
+- Limits: 8 AI requests, 20 share links and 5 saved reports an hour per visitor, 3 saved reports a day per email address, 90 emails a day in total. The AI helper stops at $2 a day by default and can never be set above $5.
+- We have no booking link for Meterline, so people ask for a call by ticking a box, and it is stored with their details.
+- The price-drop signup only collects addresses for now. Sending those emails is not automated.
