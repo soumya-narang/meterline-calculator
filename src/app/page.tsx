@@ -1,4 +1,5 @@
 import { Calculator } from "@/components/Calculator";
+import { Faq } from "@/components/Faq";
 import { SITE_NAME } from "@/lib/site";
 
 export default function Home() {
@@ -12,6 +13,7 @@ export default function Home() {
         </p>
       </header>
       <Calculator />
+      <Faq />
     </main>
   );
 }

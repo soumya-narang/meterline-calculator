@@ -12,7 +12,7 @@ export interface EmailContent {
 /** Only our own words and numbers go in. Nothing the visitor typed is repeated, so nothing needs escaping. */
 export function reportEmail(kind: Lead["kind"], url: string, yearly: string, wantsCall: boolean): EmailContent {
   const priceDrop = kind === "price_drop";
-  const subject = priceDrop ? `You are on the ${SITE_NAME} price list` : `Your LLM cost report: ${yearly} a year`;
+  const subject = priceDrop ? `You are on the ${SITE_NAME} price list` : `Your LLM cost report: save ${yearly} a year`;
   const paragraphs = [
     priceDrop
       ? "Your setup is already efficient, so there is nothing to change today. We saved it, and will email you if a price change means you could pay less."
