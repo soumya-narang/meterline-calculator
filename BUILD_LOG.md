@@ -68,6 +68,20 @@
 
 
 
+## Day 6 — 2026-12-26
+
+**Hours worked:** 1.5
+
+**Shipped today:** Checked every price against the providers' own pages, and replaced models that Google and Mistral are retiring. Retired models can still be chosen, but are never recommended. Ran Lighthouse on the live site (99 performance, 100 accessibility, 100 best practices). Recorded the demo video.
+
+**Learned:** Prices can be right on Monday and wrong by Saturday. Our Mistral link had stopped working, and Gemini 4 Argon was gone from Google's page. Checking prices once isn't enough. Two providers had changed their models by the time I looked again. In a real product, I'd show the date prices were last checked and get an alert when a price page changes.
+
+**Stuck on:** I checked Google's page and Gemini 4 Argon wasn't there. I saw Carbon at the same price and guessed it had been renamed, but couldn't confirm it. It turned out Google had retired Argon and was sending its requests to Carbon. We added Carbon to the calculator at the same price. I kept Argon, but marked it "being retired". People can still pick it and old shared links still open, but the site never recommends it.
+
+**Tomorrow:** Submitted. Next is preparing for the code walkthrough.
+
+
+
 ## Assumptions
 
 The brief says to make a reasonable assumption and write it down. These are ours.
