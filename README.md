@@ -4,7 +4,7 @@ Stepdown is a free calculator that shows engineers and founders what they could 
 
 **Live site:** https://meterline-calculator-six.vercel.app
 
-**Demo video:** TO ADD
+**Demo video:** https://youtu.be/R-dJcPpMsqk
 
 ![Results page with the yearly saving and a chart of each change](docs/screenshots/results.png)
 
