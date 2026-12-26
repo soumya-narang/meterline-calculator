@@ -72,7 +72,7 @@
 
 **Hours worked:** 1.5
 
-**Shipped today:** Checked every price against the providers' own pages, and replaced models that Google and Mistral are retiring. Retired models can still be chosen, but are never recommended. Ran Lighthouse on the live site (99 performance, 100 accessibility, 100 best practices). Recorded the demo video.
+**Shipped today:** Checked every price against the providers' own pages, and replaced models that Google and Mistral are retiring. Retired models can still be chosen, but are never recommended. Ran Lighthouse on the live site (99 performance, 100 accessibility, 100 best practices.) Recorded the demo video.
 
 **Learned:** Prices can be right on Monday and wrong by Saturday. Our Mistral link had stopped working, and Gemini 4 Argon was gone from Google's page. Checking prices once isn't enough. Two providers had changed their models by the time I looked again. In a real product, I'd show the date prices were last checked and get an alert when a price page changes.
 
