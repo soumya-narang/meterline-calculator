@@ -127,7 +127,7 @@ export function LineCard({ line, index, onChange, onRemove }: Props) {
                   <optgroup key={p} label={PROVIDER_NAMES[p]}>
                     {MODELS.filter((m) => m.provider === p).map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.name}
+                        {m.name}{m.retired ? " (being retired)" : ""}
                       </option>
                     ))}
                   </optgroup>

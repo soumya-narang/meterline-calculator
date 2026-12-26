@@ -231,8 +231,10 @@ function buildPlan(
 
 function describe(line: WorkloadLine, current: ModelInfo, plan: Plan, contributions: Record<Lever, number>): string {
   const self = contributions.downgrade + contributions.routing + contributions.caching + contributions.batch;
+  // Staying put is cheap, but not a plan, when the provider is switching the model off.
+  const warning = current.retired && plan.model.id === current.id ? ` ${current.name} is being retired by its provider, so plan a replacement.` : "";
   if (self < 0.01) {
-    return `${current.name} is already a cost-efficient choice for this workload; we found no self-serve savings.`;
+    return `${current.name} is already a cost-efficient choice for this workload; we found no self-serve savings.${warning}`;
   }
   const parts: string[] = [];
   if (plan.model.id !== current.id) {
@@ -243,7 +245,7 @@ function describe(line: WorkloadLine, current: ModelInfo, plan: Plan, contributi
   }
   if (contributions.caching > 0.01) parts.push("cache the repeated prefix");
   if (contributions.batch > 0.01) parts.push("batch the traffic that can wait");
-  return `${parts[0].charAt(0).toUpperCase()}${parts[0].slice(1)}${parts.slice(1).map((p) => `, ${p}`).join("")}.`;
+  return `${parts[0].charAt(0).toUpperCase()}${parts[0].slice(1)}${parts.slice(1).map((p) => `, ${p}`).join("")}.${warning}`;
 }
 
 export function analyzeLine(line: WorkloadLine, options: EngineOptions = {}): LineResult {
@@ -254,7 +256,7 @@ export function analyzeLine(line: WorkloadLine, options: EngineOptions = {}): Li
   const current = catalog.find((m) => m.id === line.modelId);
   if (!current) throw new Error(`Unknown model id: ${line.modelId}`);
 
-  const usable = catalog.filter((m) => !excluded.has(m.provider) || m.id === current.id);
+  const usable = catalog.filter((m) => (!excluded.has(m.provider) && !m.retired) || m.id === current.id);
   const currentStd = plainCost(line, standardPrices(current), 1);
 
   // Routing target: the cheapest "efficient" (tier 3) model for this task.

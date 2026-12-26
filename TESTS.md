@@ -6,7 +6,7 @@ All tests use [Vitest](https://vitest.dev). They are plain TypeScript functions 
 
 ```bash
 npm install
-npm test                                  # all 82 tests
+npm test                                  # all 83 tests
 npx vitest run src/lib/engine.test.ts     # one file
 npx vitest run -t "double-counted"        # tests whose name contains this text
 ```
@@ -43,6 +43,7 @@ The engine tests use a tiny made-up price catalog, so they check the maths rathe
 - **levers are not double-counted:** the five levers add up exactly to the total saving; **prices caching on the recommended model, not on the one it replaces** (the explicit no-double-counting proof); applies Meterline's 20% to the cost after the other levers, not to today's bill
 - **honesty about efficient setups:** reports no self-serve savings when the cheapest model is already in use; does not switch models for a saving below the switch margin
 - **totals and input checks:** sums lines and annualises the saving; rejects impossible inputs
+- **retired models:** never recommends one, still prices one for people who use it, and warns them when we suggest staying on it
 - **real catalog integrity:** covers six providers, and every model has a positive price and a tier row; produces a sensible result for the brief's sample workload
 
 ## `src/lib/intake.test.ts` (LLM output validation and intake)

@@ -3,7 +3,7 @@ import { MODELS } from "./models";
 import { extractionSchema } from "./schema";
 
 /** The model catalog, as the LLM sees it: id and name only, no prices. */
-const CATALOG = MODELS.map((m) => `- ${m.id} = ${m.name} (${m.sizeClass})`).join("\n");
+const CATALOG = MODELS.map((m) => `- ${m.id} = ${m.name} (${m.sizeClass}${m.retired ? ", retired: only if named" : ""})`).join("\n");
 
 /**
  * The prompt asks the model to READ, not to calculate. Requests are returned as a count plus a

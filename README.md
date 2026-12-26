@@ -40,6 +40,8 @@ The calculator works with no keys at all. To turn on the rest, copy `.env.exampl
 
 **Checks:** `npm run lint`, `npm run typecheck`, `npm test`. CI runs all three on every push.
 
+**Lighthouse** (live homepage, mobile, 2026-12-26): Performance 99, Accessibility 100, Best Practices 100, SEO 100.
+
 ## Decisions
 1. **The LLM reads, code calculates and checks.** The model turns text into fields, and never works out a total or a price. It also forgets to admit some guesses, so code looks for each value in the visitor's own words. The cost is that some correct values get marked "estimated". We preferred an extra glance to a hidden guess.
 2. **Savings are applied in a fixed order.** Cheaper model, routing, caching, batch, then Meterline, each priced on the model left after the step before. This makes later savings look small, but adding them separately would count the same dollar twice.
@@ -51,7 +53,8 @@ The calculator works with no keys at all. To turn on the rest, copy `.env.exampl
 - **Email** only reaches other people once a sending domain is verified in Resend. Until then the page says the email could not be sent and shows the link instead.
 - **Price-drop alerts** are collected but not sent automatically.
 - **Gemini 3.8 Flash** is priced at Google's announced rate from 1 January 2027. Until then the real price is half.
+- **Model lists change fast.** In the week we built this, two providers' lists no longer matched ours. Prices were last checked on 2026-12-26 and do not update themselves.
 - **Long prompts** cost more on some models. The engine does not include those higher rates.
 
 ## More
-[Architecture](ARCHITECTURE.md) · [Prices and sources](PRICING_SOURCES.md) · [Quality tiers](MODEL_TIERS.md) · [Prompts](PROMPTS.md) · [Tests](TESTS.md) · [Build log](BUILD_LOG.md) · [Go-to-market](GTM.md) · [Unit economics](UNIT_ECONOMICS.md) · [Customer conversations](CUSTOMER_CONVERSATIONS.md) · [Landing copy](LANDING_COPY.md) · [Metrics](METRICS.md)
+[Architecture](ARCHITECTURE.md) · [Prices and sources](PRICING_SOURCES.md) · [Quality tiers](MODEL_TIERS.md) · [Prompts](PROMPTS.md) · [Tests](TESTS.md) · [Build log](BUILD_LOG.md) · [Go-to-market](GTM.md) · [Unit economics](UNIT_ECONOMICS.md) · [Customer conversations](CUSTOMER_CONVERSATIONS.md) · [Landing copy](LANDING_COPY.md) · [Metrics](METRICS.md) · [Retro](RETRO.md)

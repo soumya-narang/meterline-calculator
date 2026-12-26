@@ -215,6 +215,23 @@ describe("real catalog integrity", () => {
     expect(Object.keys(TIERS).sort()).toEqual(MODELS.map((m) => m.id).sort());
   });
 
+  it("never recommends a retired model, but still prices one for people who use it", () => {
+    const retired = MODELS.filter((m) => m.retired);
+    expect(retired.length).toBeGreaterThan(0);
+    for (const task of TASK_TYPES) {
+      for (const quality of ["frontier", "good_enough", "cheapest"] as const) {
+        for (const m of MODELS) {
+          const r = analyzeLine({ id: "x", modelId: m.id, requestsPerMonth: 1000, inputTokens: 2000, outputTokens: 400, task, quality, repeatedPrefixShare: 0, batchableShare: 0 });
+          expect(r.steps.current).toBeGreaterThan(0);
+          expect(r.reason.includes("being retired")).toBe(Boolean(m.retired) && !r.changedModel);
+          for (const shown of [r.recommended, r.routeTo, ...r.options.map((o) => o.model)]) {
+            if (shown && shown.id !== m.id) expect(shown.retired, `${shown.id} shown for ${m.id}`).toBeUndefined();
+          }
+        }
+      }
+    }
+  });
+
   it("produces a sensible result for the sample workload from the brief", () => {
     const w = analyzeWorkload([
       { id: "bot", modelId: "openai/gpt-6.3-astra", requestsPerMonth: 40_000, inputTokens: 3_000, outputTokens: 400, task: "chat", quality: "good_enough", repeatedPrefixShare: 0.7, batchableShare: 0 },

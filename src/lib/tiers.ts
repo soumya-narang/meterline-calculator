@@ -28,12 +28,16 @@ export const TIERS: TierTable = {
   "openai/gpt-6.1-terra": { chat: 2, classification: 2, summarisation: 2, rag: 2, code: 2 },
   "openai/gpt-6-luna": { classification: 3 },
 
-  "google/gemini-4-argon": all(1),
+  "google/gemini-4-carbon": all(2),
+  "google/gemini-4-argon": all(2),
   "google/gemini-3.8-flash": { chat: 2, classification: 2, summarisation: 2, code: 2, rag: 2 },
   "google/gemini-3.5-flash-lite": { chat: 3, classification: 3, summarisation: 3, rag: 3 },
 
-  // Large 3 and Small 4 are priced but unrated: we found no benchmark for them yet (see MODEL_TIERS.md).
+  // Priced but unrated: Large 4 scores too low, and Large 3 and Small 4 have no score (see MODEL_TIERS.md).
+  "mistral/large-4": {},
   "mistral/large-3": {},
+  "mistral/5-flash": { chat: 3, classification: 3, summarisation: 3, code: 3, rag: 3 },
+  "mistral/5-nano": { chat: 3, classification: 3, summarisation: 3, rag: 3 },
   "mistral/medium-3.5": { chat: 2, classification: 2, summarisation: 2, code: 2, rag: 2 },
   "mistral/small-4": {},
 
