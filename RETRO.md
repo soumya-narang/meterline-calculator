@@ -1,8 +1,10 @@
-Retro
+\# Retro
 
-===
 
-## 1\. The hardest bug we hit, and how we found it
+
+\## 1. The hardest bug I hit, and how I found it
+
+
 
 The AI helper worked in tests but failed on the live site. Every time I described a workload, the page said the helper was unavailable and showed the manual form.
 
@@ -12,11 +14,11 @@ My first suspicion was the request format, because I had just switched to Gemini
 
 
 
-What cracked it was opening the Vercel log instead of guessing again. Gemini was returning HTTP 400 and saying our schema had "too many states for serving". The schema carried limits on every number and list. Gemini could not handle that many, so it rejected every request before reading the text.
+What cracked it was opening the Vercel log instead of guessing again. Gemini was returning HTTP 400 and saying my schema had "too many states for serving". The schema carried limits on every number and list. Gemini could not handle that many, so it rejected every request before reading the text.
 
 
 
-We stopped sending the limits to Gemini and kept them in our own code, which still checks each answer. It worked on the next try.
+I stopped sending the limits to Gemini and kept them in my own code, which still checks each answer with zod. It worked on the next try.
 
 
 
@@ -24,9 +26,11 @@ The fallback form did its job, but it also hid the real error from me. Next time
 
 
 
-## 2\. A decision we reversed during the week, and what changed our mind
+\## 2. A decision I reversed during the week, and what changed my mind
 
-On Day 3 I built the plain-English helper on Claude Haiku. It was cheap, and our own quality tiers said a small model was enough for reading a few numbers out of a paragraph.
+
+
+On Day 3 I built the plain-English helper on Claude Haiku. It was cheap, and my own quality tiers said a small model was enough for reading a few numbers out of a paragraph.
 
 
 
@@ -42,25 +46,29 @@ The code change itself was small, because only one file talks to the AI provider
 
 
 
-## 3\. How our intake prompt evolved
+\## 3. How my intake prompt evolved
+
+
 
 The first live prompt told the model to list every field it had guessed. I tested it with the brief's own example, which mentions "a nightly job that tags 200k tickets". It read the job as 200,000 a day and fully able to wait, which was reasonable, but it did not mark either value as a guess.
 
 
 
-So we added a rule: a value worked out from a hint is still a guess, with "nightly" as the example. Then I tried "an overnight report generator". The model made the same mistake again. It had learned the word in the example, not the idea behind it.
+So I added a rule: a value worked out from a hint is still a guess, with "nightly" as the example. Then I tried "an overnight report generator". The model made the same mistake again. It had learned the word in the example, not the idea behind it.
 
 
 
-GPT-3.5 was worse. It is not in our catalog, so the model picked GPT-6 Luna and said nothing. The report would have priced a model I never named.
+GPT-3.5 was worse. It is not in my catalog, so the model picked GPT-6 Luna and said nothing. The report would have priced a model I never named.
 
 
 
-We stopped fixing this with wording. Now code looks for each value in the user's own text, and marks it "Estimated, please check" if it is not there. The prompt still asks, but the code decides.
+I stopped fixing this with wording. Now code (`stated.ts`) looks for each value in the user's own text, and marks it "Estimated, please check" if it is not there. The prompt still asks, but the code decides.
 
 
 
-## 4\. How we used AI coding tools
+\## 4. How I used AI coding tools
+
+
 
 I used Claude throughout, and it wrote most of the code and the first drafts of several documents. I held the three customer calls, set up Vercel and Supabase, ran the checks, and tested every feature on the live site. I also spent time reading the cost engine until I could explain it.
 
@@ -70,7 +78,7 @@ It was most useful for turning a clear rule into code with tests, and for explai
 
 
 
-It was wrong about caching. The engine it wrote gave a saving to any repeated text, and all the tests passed. Then a shared report showed a $6,221 saving that could not exist, because the prompt was too short for the provider to cache at all. We added each provider's minimum size, and the same link now says "already efficient".
+It was wrong about caching. The engine it wrote gave a saving to any repeated text, and all the tests passed. Then a shared report showed a $6,221 saving that could not exist, because the prompt was too short for the provider to cache at all. I added each provider's minimum size, and the same link now says "already efficient".
 
 
 
@@ -78,11 +86,19 @@ The tests had only checked that the code matched our idea of caching, not that t
 
 
 
-## 5\. Self-rating
+\## 5. Self-rating
 
-* **Discipline:** 8.5/10. I committed on all planned days and logged my hours, but some log entries were edited after I first pushed them.
-* **Code quality:** 9/10. The cost engine is separate from the page and well tested
-* **Design sense:** 8/10. The results page leads with the saving and explains each step. I reacted to designs more than I started them.
-* **Problem-solving:** 8/10. We fixed the Gemini failure, but only after two wrong guesses.
-* **Product thinking:** 8.5/10. One person I interviewed could not see their own invoices, so the tool never needs a spend figure. That came from a call, not from me.
+
+
+\- \*\*Discipline: 8.5/10.\*\* I committed on all six days and logged my hours, about 18.5 in total. I lose points because some log entries were edited after I first pushed them, and on Day 5 I found that RETRO.md and several other required files were still only on my laptop, which a final check against the brief should have caught earlier.
+
+\- \*\*Code quality: 9/10.\*\* The cost engine is plain TypeScript, separate from the page, and covered by 83 tests, including one that proves the levers add up exactly to the total saving. The weak spots are that Claude wrote most of the code, and some features went in as large commits instead of small steps.
+
+\- \*\*Design sense: 8/10.\*\* The results page leads with the saving and explains each step, and the live homepage scored 99 for performance and 100 for accessibility on mobile Lighthouse. I reacted to designs more than I started them, for example fixing the preview image only after the savings figure was cut off in WhatsApp's square crop.
+
+\- \*\*Problem-solving: 8/10.\*\* I fixed the Gemini failure, but only after two wrong guesses. The caching bug taught me the same thing from the other side: passing tests do not mean the idea behind them is right.
+
+\- \*\*Product thinking: 8.5/10.\*\* One person I interviewed could not see their own invoices, so the tool never needs a spend figure. That came from a call, not from me. The tool also says "already efficient" when there is little to save, instead of inventing savings, and every lever is applied in a fixed order so no dollar is counted twice, which C. from my third call named as what would make it trustworthy.
+
+
 
